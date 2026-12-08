@@ -136,3 +136,6 @@ crashlytics-build.properties
 
 # Auto-generated cache in Assets folder
 /[Aa]ssets/[Ss]ceneDependencyCache*
+
+# 휘발성 세션 문서 (세션마다 쓰고 비운다. 커밋하지 않는다)
+/Docs/계획/세션메모.md
