@@ -1,0 +1,24 @@
+{
+  "hooks": {
+    "SessionStart": [
+      {
+        "matcher": "^(startup|clear)$",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "echo \"Follow the anteaterwar-session start procedure in AGENTS.md for this new session.\""
+          }
+        ]
+      },
+      {
+        "matcher": "^compact$",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "echo \"After compaction, reread the session memo linked in AGENTS.md if it exists and continue the current task.\""
+          }
+        ]
+      }
+    ]
+  }
+}
