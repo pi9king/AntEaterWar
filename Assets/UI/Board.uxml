@@ -39,6 +39,7 @@
                     <ui:VisualElement name="hand-list" class="hand-list" />
                 </ui:VisualElement>
             </ui:VisualElement>
+            <ui:VisualElement name="dice-skip" class="dice-skip" />
         </ui:VisualElement>
     </ui:VisualElement>
 </ui:UXML>

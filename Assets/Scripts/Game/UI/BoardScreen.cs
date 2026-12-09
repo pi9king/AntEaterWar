@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using AntEaterWar.Data;
 using AntEaterWar.Dice;
 using AntEaterWar.Localization;
@@ -34,12 +35,20 @@ namespace AntEaterWar.UI
         private Label _previewAffinityName;
         private Label _previewStars;
         private VisualElement[] _handRows;
+        private VisualElement _skipCatcher;
+        private readonly RollAnimation _rollAnimation = new RollAnimation();
 
         /// [2026-12-10 생성] 화면이 보이는 판. Init 전에는 null
         public RunSession Session { get; private set; }
 
         /// [2026-12-10 생성] 주사위판이 떠 있는지. 화면의 상태다
         public bool IsTrayOpen { get; private set; }
+
+        /// [2026-12-10 생성] 굴림 연출이 도는 중인지. 도는 동안에는 건너뛰기만 받는다 (D-147)
+        public bool IsRolling => _rollAnimation.IsPlaying;
+
+        /// [2026-12-10 생성] 지금(또는 마지막) 굴림 연출의 시간(초)
+        public float RollAnimationDuration => _rollAnimation.Duration;
 
         /// [2026-12-10 생성] UIDocument를 캐시한다
         private void Awake()
@@ -68,6 +77,7 @@ namespace AntEaterWar.UI
             _previewMark = Find<AffinityMark>(root, "preview-affinity-mark");
             _previewAffinityName = Find<Label>(root, "preview-affinity-name");
             _previewStars = Find<Label>(root, "preview-stars");
+            _skipCatcher = Find<VisualElement>(root, "dice-skip");
             _uxmlTexts = new UxmlTexts(root);
             _dice = CreateDice(Find<VisualElement>(root, "dice-row"));
             _handRows = CreateHandRows(Find<VisualElement>(root, "hand-list"));
@@ -76,6 +86,8 @@ namespace AntEaterWar.UI
             _closeButton.clicked += CloseTray;
             _rollButton.clicked += Roll;
             _confirmButton.clicked += Confirm;
+            _skipCatcher.RegisterCallback<PointerDownEvent>(SkipRoll);
+            Session.Rolled += StartRollAnimation;
             Session.Changed += Refresh;
 
             RefreshTexts();
@@ -87,8 +99,26 @@ namespace AntEaterWar.UI
         {
             if (Session != null)
             {
+                Session.Rolled -= StartRollAnimation;
                 Session.Changed -= Refresh;
             }
+        }
+
+        /// [2026-12-10 생성] 굴림 연출을 흘린다
+        private void Update()
+        {
+            if (!IsRolling)
+            {
+                return;
+            }
+
+            if (_rollAnimation.Advance(Time.deltaTime))
+            {
+                EndRollAnimation();
+                return;
+            }
+
+            ApplyRollPoses();
         }
 
         /// [2026-12-10 생성] 주사위 5개를 만든다. 누르면 남긴 표시를 바꾼다
@@ -153,6 +183,60 @@ namespace AntEaterWar.UI
             Session.SetHeld(index, !Session.Held[index]);
         }
 
+        /// [2026-12-10 생성] 판이 굴렸을 때. 이번에 굴린 주사위만 연출한다. 결과는 이미 정해져 있다. 빠른 굴림이면 짧게 돈다 (D-64, D-65)
+        private void StartRollAnimation(IReadOnlyList<bool> rolled)
+        {
+            _rollAnimation.Start(rolled, _settings.RollAnimationDuration);
+            _skipCatcher.EnableInClassList("dice-skip--active", IsRolling);
+            if (IsRolling)
+            {
+                ApplyRollPoses();
+            }
+        }
+
+        /// [2026-12-10 생성] 연출 중에 주사위판을 누름. 연출을 건너뛴다. 이 누름은 아래의 버튼이나 주사위에 가지 않는다 (D-147)
+        private void SkipRoll(PointerDownEvent evt)
+        {
+            evt.StopPropagation();
+            _rollAnimation.Skip();
+            EndRollAnimation();
+        }
+
+        /// [2026-12-10 생성] 연출이 끝났을 때. 주사위를 제자리에 두고 결과(미리보기, 강조)를 보인다
+        private void EndRollAnimation()
+        {
+            _skipCatcher.EnableInClassList("dice-skip--active", false);
+            foreach (var die in _dice)
+            {
+                die.style.translate = StyleKeyword.Null;
+                die.style.rotate = StyleKeyword.Null;
+                die.style.scale = StyleKeyword.Null;
+                die.style.opacity = StyleKeyword.Null;
+            }
+
+            Refresh();
+        }
+
+        /// [2026-12-10 생성] 굴리는 주사위에 연출의 지금 자세와 면을 입힌다
+        private void ApplyRollPoses()
+        {
+            for (var i = 0; i < _dice.Length; i++)
+            {
+                if (!_rollAnimation.IsRolled(i))
+                {
+                    continue;
+                }
+
+                var pose = _rollAnimation.PoseOf(i);
+                var die = _dice[i];
+                die.style.translate = new Translate(pose.Offset.x, pose.Offset.y);
+                die.style.rotate = new Rotate(pose.Angle);
+                die.style.scale = new Scale(new Vector2(pose.Scale, pose.Scale));
+                die.style.opacity = pose.Opacity;
+                die.Show(pose.Landed ? Session.Faces[i] : RollAnimation.TumbleFace(Session.Faces[i], pose.TumbleStep));
+            }
+        }
+
         /// [2026-12-10 생성] 확정 버튼. 판이 족보를 정하고 개미핥기를 대기석에 넣는다
         private void Confirm()
         {
@@ -179,28 +263,32 @@ namespace AntEaterWar.UI
             Refresh();
         }
 
-        /// [2026-12-10 생성] 판의 상태(간식, 뽑기 값, 주사위, 남긴 표시, 버튼, 남은 굴림, 미리보기, 일람의 강조)를 화면에 그린다
+        /// [2026-12-10 생성] 판의 상태(간식, 뽑기 값, 주사위, 남긴 표시, 버튼, 남은 굴림, 미리보기, 일람의 강조)를 화면에 그린다. 굴림 연출 중에는 굴리는 주사위의 면을 연출에 맡기고, 조작을 막고, 결과를 드러내지 않는다
         private void Refresh()
         {
             _snacks.text = string.Format(_table.Get("hud.snacks"), Session.Snacks);
             _drawCost.text = string.Format(_table.Get("hud.draw_cost"), Session.NextDrawCost);
             for (var i = 0; i < _dice.Length; i++)
             {
-                _dice[i].Show(Session.Faces[i]);
+                if (!IsRolling || !_rollAnimation.IsRolled(i))
+                {
+                    _dice[i].Show(Session.Faces[i]);
+                }
+
                 _dice[i].EnableInClassList(DieView.HeldUssClassName, Session.Held[i]);
-                _dice[i].SetEnabled(Session.CanHold);
+                _dice[i].SetEnabled(Session.CanHold && !IsRolling);
             }
 
-            _rollButton.SetEnabled(Session.CanRoll);
+            _rollButton.SetEnabled(Session.CanRoll && !IsRolling);
             _rollsLeft.text = string.Format(_table.Get("dice.rolls_left"), Session.RollsLeft);
-            _confirmButton.SetEnabled(Session.CanConfirm);
+            _confirmButton.SetEnabled(Session.CanConfirm && !IsRolling);
             RefreshPreview();
         }
 
-        /// [2026-12-10 생성] 미리보기와 일람의 강조. 굴리기 전에는 비운다 (D-104, D-146)
+        /// [2026-12-10 생성] 미리보기와 일람의 강조. 굴리기 전과 굴림 연출 중에는 비운다 (D-104, D-146)
         private void RefreshPreview()
         {
-            var preview = Session.Preview;
+            var preview = IsRolling ? null : Session.Preview;
             _previewHand.text = preview.HasValue ? _table.Get(TextKeys.HandName(preview.Value.Hand)) : string.Empty;
             _previewAnteater.text = preview.HasValue ? _table.Get(TextKeys.AnteaterName(preview.Value.AnteaterId)) : string.Empty;
             _previewAffinityName.text = preview.HasValue ? _table.Get(TextKeys.AffinityName(preview.Value.Affinity)) : string.Empty;
