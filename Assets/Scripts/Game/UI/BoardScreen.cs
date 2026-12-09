@@ -107,6 +107,7 @@ namespace AntEaterWar.UI
             Session.Confirmed += PlayConfirmEffect;
             Session.Changed += Refresh;
             _settings.Changed += ApplySettings;
+            _table.LanguageChanged += OnLanguageChanged;
 
             ApplySettings();
             RefreshTexts();
@@ -127,15 +128,28 @@ namespace AntEaterWar.UI
             {
                 _settings.Changed -= ApplySettings;
             }
+
+            if (_table != null)
+            {
+                _table.LanguageChanged -= OnLanguageChanged;
+            }
         }
 
-        /// [2026-12-10 생성] 연출 설정을 화면에 받는다. 플레이 중에 인스펙터에서 바꿔도 바로 받는다 (작업계획 1단계 끝나는 기준 9)
+        /// [2026-12-10 생성, 2026-12-10 변경] 연출 설정(면의 방식, 언어)을 화면에 받는다. 플레이 중에 인스펙터에서 바꿔도 바로 받는다 (작업계획 1단계 끝나는 기준 9)
         private void ApplySettings()
         {
             foreach (var die in _dice)
             {
                 die.SetFaceStyle(_settings.FaceStyle);
             }
+
+            _table.SetLanguage(_settings.Language);
+        }
+
+        /// [2026-12-10 생성] 번역표의 언어가 바뀌었을 때. 글자를 모두 다시 넣는다 (D-108)
+        private void OnLanguageChanged(Language language)
+        {
+            RefreshTexts();
         }
 
         /// [2026-12-10 생성] 확정 연출과 굴림 연출을 흘린다

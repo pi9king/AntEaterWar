@@ -1,4 +1,7 @@
 using System;
+using System.IO;
+using System.Linq;
+using System.Xml.Linq;
 using AntEaterWar.Anteaters;
 using AntEaterWar.Dice;
 using AntEaterWar.Localization;
@@ -47,6 +50,34 @@ namespace AntEaterWar.Tests
             foreach (var id in BasicAnteaters.Ids)
             {
                 Assert.That(table.Contains(TextKeys.AnteaterName(id)), Is.True, TextKeys.AnteaterName(id));
+            }
+        }
+
+        /// [2026-12-10 생성] Assets/UI의 UXML에 쓴 글자는 비었거나, 번역표에 있는 키(#키)이거나, 글자(문자)가 없는 숫자·기호다. 화면에 보이는 말은 번역표에서만 온다 (D-10, 개발규칙 R-05)
+        [Test]
+        public void ShouldUseExistingStringKeyForEveryUxmlText()
+        {
+            var table = Load();
+            var paths = Array.ConvertAll(AssetDatabase.FindAssets("t:VisualTreeAsset", new[] { "Assets/UI" }), AssetDatabase.GUIDToAssetPath);
+            Assert.That(paths, Is.Not.Empty, "Assets/UI에 UXML이 없다");
+            foreach (var path in paths)
+            {
+                foreach (var element in XDocument.Parse(File.ReadAllText(path)).Descendants())
+                {
+                    var text = (string)element.Attribute("text");
+                    if (string.IsNullOrEmpty(text))
+                    {
+                        continue;
+                    }
+
+                    if (text[0] == '#')
+                    {
+                        Assert.That(table.Contains(text.Substring(1)), Is.True, $"{path}의 {text}가 번역표에 없다");
+                        continue;
+                    }
+
+                    Assert.That(text.Any(char.IsLetter), Is.False, $"{path}의 \"{text}\"는 번역표의 키(#키)로 써야 한다");
+                }
             }
         }
     }
