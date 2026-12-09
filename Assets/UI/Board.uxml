@@ -1,0 +1,4 @@
+<ui:UXML xmlns:ui="UnityEngine.UIElements" editor-extension-mode="False">
+    <Style src="Board.uss" />
+    <ui:VisualElement name="board" class="board" />
+</ui:UXML>
