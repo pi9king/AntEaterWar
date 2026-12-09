@@ -1,0 +1,37 @@
+key,ko,en
+hand.no_hand.name,족보 없음,No Hand
+hand.no_hand.rule,같은 눈이 없고 네 개 연속도 아니다,No matching pips and no four in a row
+hand.one_pair.name,원 페어,One Pair
+hand.one_pair.rule,같은 눈 2개가 한 쌍뿐이다,Exactly one pair of matching pips
+hand.two_pair.name,투 페어,Two Pair
+hand.two_pair.rule,같은 눈 2개가 두 쌍,Two pairs of matching pips
+hand.triple.name,트리플,Triple
+hand.triple.rule,같은 눈 3개. 나머지 둘은 서로 다르다,Three matching pips. The other two differ
+hand.small_straight.name,스몰 스트레이트,Small Straight
+hand.small_straight.rule,네 개 연속. 다섯 개 연속은 아니다,Four in a row but not five
+hand.full_house.name,풀 하우스,Full House
+hand.full_house.rule,같은 눈 3개와 다른 같은 눈 2개,Three matching pips and a different pair
+hand.large_straight.name,라지 스트레이트,Large Straight
+hand.large_straight.rule,다섯 개 연속. 문양이 모두 같지는 않다,Five in a row. Symbols not all the same
+hand.flush.name,플러시,Flush
+hand.flush.rule,문양이 모두 같다. 다섯 개 연속은 아니다,All symbols the same. Not five in a row
+hand.four_dice.name,포 다이스,Four Dice
+hand.four_dice.rule,같은 눈 4개,Four matching pips
+hand.five_dice.name,파이브 다이스,Five Dice
+hand.five_dice.rule,같은 눈 5개,Five matching pips
+hand.straight_flush.name,스트레이트 플러시,Straight Flush
+hand.straight_flush.rule,다섯 개 연속이고 문양이 모두 같다,Five in a row with all symbols the same
+affinity.lick.name,핥기,Lick
+affinity.scratch.name,할퀴기,Scratch
+affinity.headbutt.name,박치기,Headbutt
+anteater.basic_no_hand.name,족보 없음 개미핥기,No Hand Anteater
+anteater.basic_one_pair.name,원 페어 개미핥기,One Pair Anteater
+anteater.basic_two_pair.name,투 페어 개미핥기,Two Pair Anteater
+anteater.basic_triple.name,트리플 개미핥기,Triple Anteater
+anteater.basic_small_straight.name,스몰 스트레이트 개미핥기,Small Straight Anteater
+anteater.basic_full_house.name,풀 하우스 개미핥기,Full House Anteater
+anteater.basic_large_straight.name,라지 스트레이트 개미핥기,Large Straight Anteater
+anteater.basic_flush.name,플러시 개미핥기,Flush Anteater
+anteater.basic_four_dice.name,포 다이스 개미핥기,Four Dice Anteater
+anteater.basic_five_dice.name,파이브 다이스 개미핥기,Five Dice Anteater
+anteater.basic_straight_flush.name,스트레이트 플러시 개미핥기,Straight Flush Anteater
