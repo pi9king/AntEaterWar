@@ -328,6 +328,43 @@ namespace AntEaterWar.Tests
             Assert.Throws<ArgumentNullException>(() => new RunSession(null, new SequenceRandom()));
         }
 
+        /// [2026-12-09 생성] 판을 시작한 뒤 설정이 잘못되면(플레이 중에 인스펙터에서 고친 경우) 굴림을 거절하고 간식, 뽑은 횟수, 굴린 횟수, 면, 난수를 건드리지 않는다. 처음 굴릴 때와 다시 굴릴 때 모두 그렇다 (작업계획 1단계 '모델이 잡은 것'의 '수치 에셋과 판', 개발규칙 5절 '오류')
+        [TestCase(false)]
+        [TestCase(true)]
+        public void ShouldRejectRollWithoutChangingStateWhenConfigBecomesInvalid(bool rolledBefore)
+        {
+            foreach (var breakConfig in new Action<RunConfig>[]
+                     {
+                         c => c.Roll.PipWeights = new[] { 0, 0, 0, 0, 0, 0 },
+                         c => c.Roll.AffinityWeights = null,
+                         c => c.Stars.Bands = null,
+                         c => c.DrawBaseCost = -1,
+                     })
+            {
+                var config = Config();
+                var random = Random(TestFaces.Draws("66512", "LLLSH"));
+                var session = new RunSession(config, random);
+                if (rolledBefore)
+                {
+                    session.Roll();
+                }
+
+                var snacks = session.Snacks;
+                var draws = session.DrawCount;
+                var rolls = session.RollCount;
+                var faces = session.Faces.ToArray();
+                var requests = random.Requests.Count;
+                breakConfig(config);
+
+                Assert.Throws<ArgumentException>(() => session.Roll());
+                Assert.That(session.Snacks, Is.EqualTo(snacks));
+                Assert.That(session.DrawCount, Is.EqualTo(draws));
+                Assert.That(session.RollCount, Is.EqualTo(rolls));
+                Assert.That(session.Faces, Is.EqualTo(faces));
+                Assert.That(random.Requests.Count, Is.EqualTo(requests));
+            }
+        }
+
         private static void AssertRejected(Action<RunConfig> breakConfig)
         {
             var config = Config();

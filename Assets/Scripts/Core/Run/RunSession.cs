@@ -133,9 +133,10 @@ namespace AntEaterWar.Run
             return state;
         }
 
-        /// [2026-12-09 생성] 남기지 않은 주사위를 굴리고 미리보기를 정한다. 처음 굴릴 때 뽑기 값을 내고 뽑은 횟수를 늘린다. 굴릴 수 없으면 예외다
+        /// [2026-12-09 생성, 2026-12-09 변경] 남기지 않은 주사위를 굴리고 미리보기를 정한다. 처음 굴릴 때 뽑기 값을 내고 뽑은 횟수를 늘린다. 굴릴 수 없으면 예외다. 설정이 판을 시작한 뒤 잘못됐으면 아무것도 바꾸기 전에 ArgumentException으로 거절한다
         public void Roll()
         {
+            _config.Validate();
             if (!CanRoll)
             {
                 throw new InvalidOperationException($"지금은 굴릴 수 없다 (굴린 횟수 {RollCount}, 간식 {Snacks}, 뽑기 값 {NextDrawCost})");
