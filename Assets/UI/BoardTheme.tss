@@ -1,0 +1,6 @@
+@import url("unity-theme://default");
+
+/* [2026-12-10 생성] 화면의 기본 글꼴은 Pretendard다 (개발규칙 7절 '글꼴') */
+:root {
+    -unity-font-definition: url("Fonts/Pretendard-Regular SDF.asset");
+}
