@@ -63,12 +63,124 @@
     flex-grow: 1;
 }
 
-/* 오른쪽 아래: 뽑기 버튼 */
-.draw-row {
+/* 아래: 대기석 띠와 오른쪽의 뽑기 버튼 */
+.bottom-row {
     flex-direction: row;
-    justify-content: flex-end;
+    align-items: flex-end;
     padding: 0 36px 24px 36px;
 }
+
+/* 대기석 띠. 여닫는 버튼과 칸들, 양 끝의 넘김 버튼이다 (D-68, D-143) */
+.bench {
+    flex-grow: 1;
+    flex-shrink: 1;
+    flex-basis: 0;
+    flex-direction: row;
+    align-items: flex-end;
+    margin-right: 24px;
+}
+
+.bench__toggle {
+    width: 132px;
+    height: 150px;
+    padding: 8px;
+    font-size: 30px;
+}
+
+.bench__strip {
+    flex-grow: 1;
+    flex-shrink: 1;
+    flex-basis: 0;
+    flex-direction: row;
+    align-items: center;
+    height: 150px;
+    margin-left: 12px;
+    padding: 0 12px;
+    border-radius: 24px;
+    background-color: rgba(40, 32, 26, 0.55);
+}
+
+.bench--closed .bench__strip {
+    display: none;
+}
+
+.bench__page {
+    width: 88px;
+    height: 126px;
+    padding: 0;
+    font-size: 34px;
+}
+
+/* 칸 하나의 너비와 칸 사이(픽셀). 한 쪽에 들어가는 칸 수를 여기서 셈한다 */
+.bench__viewport {
+    flex-grow: 1;
+    flex-shrink: 1;
+    flex-basis: 0;
+    height: 100%;
+    margin: 0 12px;
+    overflow: hidden;
+    justify-content: center;
+    --slot-width: 176;
+    --slot-gap: 12;
+}
+
+.bench__slots {
+    flex-direction: row;
+    align-items: center;
+}
+
+/* 대기석 칸(임시 그림). 족보 이름을 적은 색 칸에 계열 표식, 별, 수량을 붙인다. 색은 족보가 높을수록 진하고 화려하다 (작업계획 1단계 '모델이 잡은 것'의 '임시 그림') */
+.bench-slot {
+    height: 126px;
+    padding: 8px 10px;
+    border-radius: 18px;
+    border-width: 0 0 5px 0;
+    border-color: rgba(40, 32, 26, 0.35);
+    justify-content: space-between;
+    color: rgb(40, 32, 26);
+}
+
+.bench-slot__name {
+    font-size: 21px;
+    -unity-font-definition: url("Fonts/Pretendard-Bold SDF.asset");
+    -unity-text-align: middle-center;
+    white-space: normal;
+}
+
+.bench-slot__line {
+    flex-direction: row;
+    align-items: center;
+    justify-content: center;
+}
+
+.bench-slot__mark {
+    width: 36px;
+    height: 36px;
+}
+
+.bench-slot__stars {
+    margin-left: 6px;
+    font-size: 22px;
+    color: rgb(150, 100, 0);
+}
+
+.bench-slot__count {
+    font-size: 26px;
+    -unity-font-definition: url("Fonts/Pretendard-Bold SDF.asset");
+    -unity-text-align: middle-right;
+}
+
+.bench-slot--hand-0 { background-color: rgb(176, 168, 156); }
+.bench-slot--hand-1 { background-color: rgb(196, 220, 170); }
+.bench-slot--hand-2 { background-color: rgb(160, 206, 140); }
+.bench-slot--hand-3 { background-color: rgb(150, 204, 222); }
+.bench-slot--hand-4 { background-color: rgb(140, 176, 236); }
+.bench-slot--hand-5 { background-color: rgb(176, 150, 236); }
+.bench-slot--hand-6 { background-color: rgb(212, 146, 228); }
+.bench-slot--hand-7 { background-color: rgb(240, 146, 172); }
+.bench-slot--hand-8 { background-color: rgb(246, 168, 96); }
+.bench-slot--hand-9 { background-color: rgb(252, 208, 76); }
+.bench-slot--hand-10 { background-color: rgb(255, 232, 130); border-color: rgb(214, 150, 20); }
 
 .draw-button {
     width: 260px;

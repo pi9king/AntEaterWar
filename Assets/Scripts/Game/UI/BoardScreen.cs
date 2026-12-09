@@ -37,6 +37,7 @@ namespace AntEaterWar.UI
         private VisualElement[] _handRows;
         private VisualElement _skipCatcher;
         private ConfirmEffectView _confirmEffect;
+        private BenchStrip _bench;
         private readonly RollAnimation _rollAnimation = new RollAnimation();
 
         /// [2026-12-10 생성] 화면이 보이는 판. Init 전에는 null
@@ -83,6 +84,12 @@ namespace AntEaterWar.UI
             _previewStars = Find<Label>(root, "preview-stars");
             _skipCatcher = Find<VisualElement>(root, "dice-skip");
             _confirmEffect = Find<ConfirmEffectView>(root, "confirm-effect");
+            var benchToggle = Find<Button>(root, "bench-toggle");
+            var benchPrev = Find<Button>(root, "bench-prev");
+            var benchNext = Find<Button>(root, "bench-next");
+            var benchStrip = Find<VisualElement>(root, "bench-strip");
+            _bench = new BenchStrip(Find<VisualElement>(root, "bench"), benchPrev, benchNext, Find<VisualElement>(root, "bench-viewport"),
+                Find<VisualElement>(root, "bench-slots"));
             _uxmlTexts = new UxmlTexts(root);
             _dice = CreateDice(Find<VisualElement>(root, "dice-row"));
             _handRows = CreateHandRows(Find<VisualElement>(root, "hand-list"));
@@ -92,6 +99,10 @@ namespace AntEaterWar.UI
             _rollButton.clicked += Roll;
             _confirmButton.clicked += Confirm;
             _skipCatcher.RegisterCallback<PointerDownEvent>(SkipRoll);
+            benchToggle.clicked += _bench.Toggle;
+            benchPrev.clicked += () => _bench.TurnPage(-1);
+            benchNext.clicked += () => _bench.TurnPage(1);
+            benchStrip.RegisterCallback<WheelEvent>(TurnBenchPageByWheel);
             Session.Rolled += StartRollAnimation;
             Session.Confirmed += PlayConfirmEffect;
             Session.Changed += Refresh;
@@ -256,6 +267,18 @@ namespace AntEaterWar.UI
             Session.Confirm();
         }
 
+        /// [2026-12-10 생성] 대기석 띠 위의 마우스 휠. 아래로 굴리면 다음 쪽, 위로 굴리면 앞 쪽이다 (D-143)
+        private void TurnBenchPageByWheel(WheelEvent evt)
+        {
+            if (evt.delta.y == 0f)
+            {
+                return;
+            }
+
+            _bench.TurnPage(evt.delta.y > 0f ? 1 : -1);
+            evt.StopPropagation();
+        }
+
         /// [2026-12-10 생성] 판이 확정했을 때. 귀한 족보(설정의 기준 이상)면 귀한 족보의 연출을, 아니면 보통의 확정 연출을 튼다. 연출은 다음 조작을 막지 않는다 (D-133, D-144)
         private void PlayConfirmEffect(DrawOutcome outcome)
         {
@@ -284,7 +307,7 @@ namespace AntEaterWar.UI
             Refresh();
         }
 
-        /// [2026-12-10 생성] 판의 상태(간식, 뽑기 값, 주사위, 남긴 표시, 버튼, 남은 굴림, 미리보기, 일람의 강조)를 화면에 그린다. 굴림 연출 중에는 굴리는 주사위의 면을 연출에 맡기고, 조작을 막고, 결과를 드러내지 않는다
+        /// [2026-12-10 생성, 2026-12-10 변경] 판의 상태(간식, 뽑기 값, 주사위, 남긴 표시, 버튼, 남은 굴림, 미리보기, 일람의 강조, 대기석)를 화면에 그린다. 굴림 연출 중에는 굴리는 주사위의 면을 연출에 맡기고, 조작을 막고, 결과를 드러내지 않는다
         private void Refresh()
         {
             _snacks.text = string.Format(_table.Get("hud.snacks"), Session.Snacks);
@@ -303,6 +326,7 @@ namespace AntEaterWar.UI
             _rollButton.SetEnabled(Session.CanRoll && !IsRolling);
             _rollsLeft.text = string.Format(_table.Get("dice.rolls_left"), Session.RollsLeft);
             _confirmButton.SetEnabled(Session.CanConfirm && !IsRolling);
+            _bench.Show(Session.Bench.Slots, _table);
             RefreshPreview();
         }
 

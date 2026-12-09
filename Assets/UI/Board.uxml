@@ -5,7 +5,17 @@
             <ui:Label name="snacks" class="snacks" />
         </ui:VisualElement>
         <ui:VisualElement name="field" class="field" />
-        <ui:VisualElement name="draw-row" class="draw-row">
+        <ui:VisualElement name="bottom-row" class="bottom-row">
+            <ui:VisualElement name="bench" class="bench">
+                <ui:Button name="bench-toggle" text="#bench.toggle" class="button bench__toggle" />
+                <ui:VisualElement name="bench-strip" class="bench__strip">
+                    <ui:Button name="bench-prev" text="#bench.prev" class="button bench__page" />
+                    <ui:VisualElement name="bench-viewport" class="bench__viewport">
+                        <ui:VisualElement name="bench-slots" class="bench__slots" />
+                    </ui:VisualElement>
+                    <ui:Button name="bench-next" text="#bench.next" class="button bench__page" />
+                </ui:VisualElement>
+            </ui:VisualElement>
             <ui:Button name="draw-button" class="button draw-button">
                 <ui:Label text="#hud.draw" class="draw-button__title" picking-mode="Ignore" />
                 <ui:Label name="draw-cost" class="draw-button__cost" picking-mode="Ignore" />

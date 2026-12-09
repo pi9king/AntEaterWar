@@ -69,8 +69,8 @@ namespace AntEaterWar.Tests
             return new RunSession(Config(startingSnacks), new Pcg32Random(seed));
         }
 
-        /// [2026-12-10 생성] 면을 굴린 상태(주지 않으면 한 번 굴림)로 이어 가는 판. 간식 90, 뽑은 횟수 1이다. 눈은 "12345", 문양은 L·S·H 글자로 쓰고, 계열은 가장 많은 문양이어야 한다
-        public static RunSession RolledSession(string pips, string affinities, Affinity affinity, int rollCount = 1)
+        /// [2026-12-10 생성, 2026-12-10 변경] 면을 굴린 상태(주지 않으면 한 번 굴림)로 이어 가는 판. 간식 90, 뽑은 횟수 1이다. 눈은 "12345", 문양은 L·S·H 글자로 쓰고, 계열은 가장 많은 문양이어야 한다. 대기석은 주지 않으면 비어 있다
+        public static RunSession RolledSession(string pips, string affinities, Affinity affinity, int rollCount = 1, params BenchSlot[] bench)
         {
             var state = new RunState
             {
@@ -81,7 +81,7 @@ namespace AntEaterWar.Tests
                 FaceAffinities = new Affinity[HandRules.DiceCount],
                 Held = new bool[HandRules.DiceCount],
                 Affinity = affinity,
-                Bench = new BenchSlot[0],
+                Bench = bench,
                 Random = new Pcg32Random(1).State,
             };
             for (var i = 0; i < HandRules.DiceCount; i++)
@@ -150,6 +150,18 @@ namespace AntEaterWar.Tests
             var target = element.panel.Pick(position);
             Assert.That(target == element || element.Contains(target), Is.True, $"{element.name}의 가운데가 {target?.name}에 가려져 있다");
             PressAt(element.panel, position);
+        }
+
+        /// [2026-12-10 생성] 패널의 한 자리에서 마우스 휠을 굴린다. 양수는 아래로 굴림이다. 그 자리의 맨 위 요소에 보낸다
+        public static void WheelAt(IPanel panel, Vector2 position, float deltaY)
+        {
+            var target = panel.Pick(position);
+            Assert.That(target, Is.Not.Null, $"{position}에 요소가 없다");
+            var wheel = new Event { mousePosition = position, delta = new Vector2(0f, deltaY), type = EventType.ScrollWheel };
+            using (var e = WheelEvent.GetPooled(wheel))
+            {
+                target.SendEvent(e);
+            }
         }
 
         /// [2026-12-10 생성] 패널의 한 자리를 포인터로 누르고 뗀다. 누를 때와 뗄 때 그 자리의 맨 위 요소에 보낸다
