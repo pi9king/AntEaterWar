@@ -5,14 +5,15 @@ description: "AntEaterWar 프로젝트의 세션 시작과 마무리. 시작: �
 
 # AntEaterWar 세션 시작과 마무리
 
-anteater 프로젝트의 anteater-session 스킬을 이 프로젝트에 맞춰 가져온 것이다(`Docs/가이드/개발규칙.md` 8절). remember 플러그인 인계 메모는 가져오지 않았다.
+anteater 프로젝트의 anteater-session 스킬을 이 프로젝트에 맞춰 가져온 것이다(`Docs/가이드/개발규칙.md` 8절).
 
-세션 사이에 넘기는 것은 두 곳에 나뉜다.
+세션 사이에 넘기는 것은 세 곳에 나뉜다.
 
 | 곳 | 담는 것 | 수명 |
 | --- | --- | --- |
 | `Docs/계획/세션메모.md` | 이전 세션이 넘긴 할 일, 이번 세션에 고칠 문서 | 휘발. 끝낸 항목은 지운다. 커밋하지 않는다 |
 | Docs의 담당 문서 | 한 일의 결과와 현재 기준 | 지속. 커밋한다 |
+| `.remember/remember.md` | 세션메모를 읽으라는 고정 안내 | 다시 쓰지 않는다 |
 
 SessionStart 훅(`.claude/settings.json` → `.claude/hooks/session_start.py`)이 새 세션과 `/clear` 때 이 스킬의 시작 절차를 따르라고 알린다. 대화가 요약된 뒤에는 세션메모를 다시 읽으라고 알린다.
 
@@ -93,6 +94,8 @@ SessionStart 훅(`.claude/settings.json` → `.claude/hooks/session_start.py`)�
    - 남긴 것과 그 까닭
    - 커밋과 push 여부
    - 다음 세션 1번
+
+`.remember/remember.md`는 고정 안내라 마무리 때 다시 쓰지 않는다. `/remember`를 실행하면 안내가 덮이므로 실행하지 않는다.
 
 ## 문서 역할
 
