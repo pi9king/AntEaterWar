@@ -9,6 +9,9 @@ namespace AntEaterWar.Dice
         /// [2026-12-09 생성] 별 등급이 없는 족보의 별 수
         public const int NoStars = 0;
 
+        /// [2026-12-09 생성] 가장 많은 별 수
+        public const int MaxStars = 3;
+
         /// [2026-12-09 생성] 주사위 5개의 눈의 합 가운데 가장 작은 값
         public const int MinPipSum = HandRules.DiceCount * DieFace.MinPips;
 
