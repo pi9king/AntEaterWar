@@ -3,6 +3,7 @@
     "rootNamespace": "AntEaterWar.Tests",
     "references": [
         "AntEaterWar.Core",
+        "AntEaterWar.Game",
         "UnityEngine.TestRunner",
         "UnityEditor.TestRunner"
     ],

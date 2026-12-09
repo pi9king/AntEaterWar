@@ -1,0 +1,16 @@
+{
+    "name": "AntEaterWar.Game",
+    "rootNamespace": "AntEaterWar",
+    "references": [
+        "AntEaterWar.Core"
+    ],
+    "includePlatforms": [],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": true,
+    "defineConstraints": [],
+    "versionDefines": [],
+    "noEngineReferences": false
+}

@@ -1,0 +1,42 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a29a7e14315532b46ae1acc4b9734bc1, type: 3}
+  m_Name: GameBalance
+  m_EditorClassIdentifier: AntEaterWar.Game::AntEaterWar.Data.GameBalance
+  Run:
+    StartingSnacks: 200
+    DrawBaseCost: 10
+    DrawCostStep: 2
+    Roll:
+      MaxRolls: 3
+      PipWeights: 010000000100000001000000010000000100000001000000
+      AffinityWeights: 010000000100000001000000
+    Stars:
+      Bands:
+      - Hand: 1
+        TwoStarsFrom: 17
+        ThreeStarsFrom: 20
+      - Hand: 2
+        TwoStarsFrom: 16
+        ThreeStarsFrom: 20
+      - Hand: 3
+        TwoStarsFrom: 16
+        ThreeStarsFrom: 21
+      - Hand: 5
+        TwoStarsFrom: 15
+        ThreeStarsFrom: 21
+      - Hand: 7
+        TwoStarsFrom: 17
+        ThreeStarsFrom: 20
+      - Hand: 8
+        TwoStarsFrom: 14
+        ThreeStarsFrom: 22
