@@ -67,6 +67,17 @@ namespace AntEaterWar.Tests
             Assert.That(ties, Is.EqualTo(699840));
         }
 
+        /// [2026-12-09 생성] 문양이 가장 많은 문양 가운데 하나인지 알려 준다. 수가 같은 문양은 모두 가장 많은 문양이다
+        [TestCase("LLLSH", Affinity.Lick, true)]
+        [TestCase("LLLSH", Affinity.Scratch, false)]
+        [TestCase("LLSSH", Affinity.Lick, true)]
+        [TestCase("LLSSH", Affinity.Scratch, true)]
+        [TestCase("LLSSH", Affinity.Headbutt, false)]
+        public void ShouldTellWhetherAffinityIsMostCommon(string affinities, Affinity affinity, bool expected)
+        {
+            Assert.That(AffinityRules.IsMostCommon(TestFaces.Of("12345", affinities), affinity), Is.EqualTo(expected));
+        }
+
         /// [2026-12-09 생성] 주사위가 5개가 아니면 계열을 정하지 않는다 (D-99)
         [Test]
         public void ShouldRejectDiceCountOtherThanFive()

@@ -16,6 +16,19 @@ namespace AntEaterWar.Dice
             return CountMost(faces, counts, out _) > 1;
         }
 
+        /// [2026-12-09 생성] 문양이 가장 많은 문양 가운데 하나인지 본다
+        public static bool IsMostCommon(IReadOnlyList<DieFace> faces, Affinity affinity)
+        {
+            if (!Enum.IsDefined(typeof(Affinity), affinity))
+            {
+                throw new ArgumentOutOfRangeException(nameof(affinity), affinity, "정의되지 않은 문양이다");
+            }
+
+            Span<int> counts = stackalloc int[AffinityCount];
+            CountMost(faces, counts, out var most);
+            return counts[(int)affinity] == most;
+        }
+
         /// [2026-12-09 생성] 가장 많은 문양을 계열로 정한다. 수가 같으면 그 문양들을 계열 순서로 놓고 난수를 한 번 뽑아 고른다. 갈리지 않으면 난수를 쓰지 않는다
         public static Affinity Decide(IReadOnlyList<DieFace> faces, IRandom random)
         {

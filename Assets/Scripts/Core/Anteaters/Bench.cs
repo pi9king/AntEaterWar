@@ -12,11 +12,53 @@ namespace AntEaterWar.Anteaters
 
         private readonly List<BenchSlot> _slots = new List<BenchSlot>();
 
+        /// [2026-12-09 생성] 빈 대기석
+        public Bench()
+        {
+        }
+
+        /// [2026-12-09 생성] 꺼내 둔 칸으로 대기석을 되살린다. 칸은 정렬된 자리에 놓는다. 같은 열쇠가 둘이거나 수량이 1보다 작거나 잘못된 개미핥기면 거절한다
+        public Bench(IEnumerable<BenchSlot> slots)
+        {
+            if (slots == null)
+            {
+                throw new ArgumentNullException(nameof(slots));
+            }
+
+            foreach (var slot in slots)
+            {
+                var restored = Checked(slot.AnteaterId, slot.Affinity, slot.Stars, slot.Count);
+                var index = FindPlace(restored, out var exists);
+                if (exists)
+                {
+                    throw new ArgumentException($"같은 칸이 둘이다: {slot.AnteaterId}/{slot.Affinity}/{slot.Stars}", nameof(slots));
+                }
+
+                _slots.Insert(index, restored);
+            }
+        }
+
         /// [2026-12-09 생성] 정렬된 칸. 족보의 높낮이, 그 안에서 계열(핥기, 할퀴기, 박치기), 그 안에서 별(적은 것부터) 순이다
         public IReadOnlyList<BenchSlot> Slots => _slots;
 
         /// [2026-12-09 생성] 개미핥기 한 마리를 넣는다. 같은 열쇠의 칸이 있으면 수량을 늘리고, 없으면 정렬된 자리에 새 칸을 낸다. 모르는 ID, 정의되지 않은 계열, 0~3 밖의 별은 거절한다
         public void Add(string anteaterId, Affinity affinity, int stars)
+        {
+            var added = Checked(anteaterId, affinity, stars, 1);
+            var index = FindPlace(added, out var exists);
+            if (!exists)
+            {
+                _slots.Insert(index, added);
+                return;
+            }
+
+            var slot = _slots[index];
+            slot.Count++;
+            _slots[index] = slot;
+        }
+
+        /// [2026-12-09 생성] 칸의 값을 검사해 칸을 만든다. 모르는 ID, 정의되지 않은 계열, 0~3 밖의 별, 1보다 작은 수량은 거절한다
+        private static BenchSlot Checked(string anteaterId, Affinity affinity, int stars, int count)
         {
             BasicAnteaters.HandOf(anteaterId);
             if (!Enum.IsDefined(typeof(Affinity), affinity))
@@ -29,26 +71,29 @@ namespace AntEaterWar.Anteaters
                 throw new ArgumentOutOfRangeException(nameof(stars), stars, $"별은 {StarRules.NoStars}~{StarRules.MaxStars}이어야 한다");
             }
 
-            var added = new BenchSlot { AnteaterId = anteaterId, Affinity = affinity, Stars = stars, Count = 1 };
+            if (count < 1)
+            {
+                throw new ArgumentOutOfRangeException(nameof(count), count, "수량은 1 이상이어야 한다");
+            }
+
+            return new BenchSlot { AnteaterId = anteaterId, Affinity = affinity, Stars = stars, Count = count };
+        }
+
+        /// [2026-12-09 생성] 칸이 놓일 자리를 찾는다. 같은 열쇠의 칸이 있으면 exists가 참이고 그 칸의 번호를 돌려준다
+        private int FindPlace(BenchSlot slot, out bool exists)
+        {
             for (var i = 0; i < _slots.Count; i++)
             {
-                var order = Compare(added, _slots[i]);
-                if (order == 0)
+                var order = Compare(slot, _slots[i]);
+                if (order <= 0)
                 {
-                    var slot = _slots[i];
-                    slot.Count++;
-                    _slots[i] = slot;
-                    return;
-                }
-
-                if (order < 0)
-                {
-                    _slots.Insert(i, added);
-                    return;
+                    exists = order == 0;
+                    return i;
                 }
             }
 
-            _slots.Add(added);
+            exists = false;
+            return _slots.Count;
         }
 
         /// [2026-12-09 생성] 두 칸의 순서를 비교한다. 0이면 같은 열쇠다

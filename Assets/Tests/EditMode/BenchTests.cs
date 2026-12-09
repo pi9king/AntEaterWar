@@ -121,6 +121,42 @@ namespace AntEaterWar.Tests
             Assert.That(bench.Slots.Single(s => s.AnteaterId == "basic_triple" && s.Affinity == Affinity.Headbutt && s.Stars == 3).Count, Is.EqualTo(1000));
         }
 
+        /// [2026-12-09 생성] 꺼내 둔 칸으로 되살리면 같은 칸과 수량이 정렬된 순서로 놓인다
+        [Test]
+        public void ShouldRestoreSlotsInOrder()
+        {
+            var bench = new Bench(new[]
+            {
+                new BenchSlot { AnteaterId = "basic_flush", Affinity = Affinity.Lick, Stars = 1, Count = 2 },
+                new BenchSlot { AnteaterId = "basic_no_hand", Affinity = Affinity.Headbutt, Stars = 0, Count = 5 },
+            });
+
+            Assert.That(bench.Slots.Select(s => $"{s.AnteaterId}/{s.Affinity}/{s.Stars}/{s.Count}"), Is.EqualTo(new[]
+            {
+                "basic_no_hand/Headbutt/0/5",
+                "basic_flush/Lick/1/2",
+            }));
+        }
+
+        /// [2026-12-09 생성] 되살릴 칸에 같은 열쇠가 둘이거나, 수량이 1보다 작거나, 잘못된 개미핥기가 있으면 거절한다
+        [Test]
+        public void ShouldRejectBrokenSlotsWhenRestoring()
+        {
+            var slot = new BenchSlot { AnteaterId = "basic_one_pair", Affinity = Affinity.Lick, Stars = 2, Count = 1 };
+            var empty = slot;
+            empty.Count = 0;
+            var unknown = slot;
+            unknown.AnteaterId = "basic_yacht";
+            var tooManyStars = slot;
+            tooManyStars.Stars = 4;
+
+            Assert.Throws<ArgumentException>(() => new Bench(new[] { slot, slot }));
+            Assert.Throws<ArgumentOutOfRangeException>(() => new Bench(new[] { empty }));
+            Assert.Throws<ArgumentException>(() => new Bench(new[] { unknown }));
+            Assert.Throws<ArgumentOutOfRangeException>(() => new Bench(new[] { tooManyStars }));
+            Assert.Throws<ArgumentNullException>(() => new Bench(null));
+        }
+
         /// [2026-12-09 생성] 모르는 ID, 정의되지 않은 계열, 0~3 밖의 별은 넣지 않는다
         [Test]
         public void ShouldRejectInvalidAnteater()
