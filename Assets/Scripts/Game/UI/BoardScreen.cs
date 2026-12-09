@@ -36,6 +36,7 @@ namespace AntEaterWar.UI
         private Label _previewStars;
         private VisualElement[] _handRows;
         private VisualElement _skipCatcher;
+        private ConfirmEffectView _confirmEffect;
         private readonly RollAnimation _rollAnimation = new RollAnimation();
 
         /// [2026-12-10 생성] 화면이 보이는 판. Init 전에는 null
@@ -49,6 +50,9 @@ namespace AntEaterWar.UI
 
         /// [2026-12-10 생성] 지금(또는 마지막) 굴림 연출의 시간(초)
         public float RollAnimationDuration => _rollAnimation.Duration;
+
+        /// [2026-12-10 생성] 지금 도는 확정 연출 (D-133, D-144)
+        public ConfirmEffect CurrentEffect => _confirmEffect.Effect;
 
         /// [2026-12-10 생성] UIDocument를 캐시한다
         private void Awake()
@@ -78,6 +82,7 @@ namespace AntEaterWar.UI
             _previewAffinityName = Find<Label>(root, "preview-affinity-name");
             _previewStars = Find<Label>(root, "preview-stars");
             _skipCatcher = Find<VisualElement>(root, "dice-skip");
+            _confirmEffect = Find<ConfirmEffectView>(root, "confirm-effect");
             _uxmlTexts = new UxmlTexts(root);
             _dice = CreateDice(Find<VisualElement>(root, "dice-row"));
             _handRows = CreateHandRows(Find<VisualElement>(root, "hand-list"));
@@ -88,6 +93,7 @@ namespace AntEaterWar.UI
             _confirmButton.clicked += Confirm;
             _skipCatcher.RegisterCallback<PointerDownEvent>(SkipRoll);
             Session.Rolled += StartRollAnimation;
+            Session.Confirmed += PlayConfirmEffect;
             Session.Changed += Refresh;
 
             RefreshTexts();
@@ -100,13 +106,20 @@ namespace AntEaterWar.UI
             if (Session != null)
             {
                 Session.Rolled -= StartRollAnimation;
+                Session.Confirmed -= PlayConfirmEffect;
                 Session.Changed -= Refresh;
             }
         }
 
-        /// [2026-12-10 생성] 굴림 연출을 흘린다
+        /// [2026-12-10 생성] 확정 연출과 굴림 연출을 흘린다
         private void Update()
         {
+            if (Session == null)
+            {
+                return;
+            }
+
+            _confirmEffect.Advance(Time.deltaTime);
             if (!IsRolling)
             {
                 return;
@@ -241,6 +254,14 @@ namespace AntEaterWar.UI
         private void Confirm()
         {
             Session.Confirm();
+        }
+
+        /// [2026-12-10 생성] 판이 확정했을 때. 귀한 족보(설정의 기준 이상)면 귀한 족보의 연출을, 아니면 보통의 확정 연출을 튼다. 연출은 다음 조작을 막지 않는다 (D-133, D-144)
+        private void PlayConfirmEffect(DrawOutcome outcome)
+        {
+            var rare = _settings.IsRare(outcome.Hand);
+            _confirmEffect.Play(rare ? ConfirmEffect.Rare : ConfirmEffect.Normal, outcome.Affinity,
+                rare ? _settings.RareConfirmDuration : _settings.ConfirmDuration);
         }
 
         /// [2026-12-10 생성] 주사위판을 띄우거나 닫는다

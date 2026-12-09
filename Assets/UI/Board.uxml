@@ -35,6 +35,7 @@
                             </ui:Button>
                             <ui:Button name="confirm-button" text="#dice.confirm" class="button confirm-button" />
                         </ui:VisualElement>
+                        <aew:ConfirmEffectView name="confirm-effect" />
                     </ui:VisualElement>
                     <ui:VisualElement name="hand-list" class="hand-list" />
                 </ui:VisualElement>

@@ -144,12 +144,29 @@
 
 /* 문양의 임시 색. 주사위 면, 미리보기, 대기석 칸의 표식이 함께 쓴다. 색 구성은 5단계에 정한다 (작업계획 1단계 '모델이 잡은 것'의 '임시 그림') */
 .die,
-.affinity-mark {
+.affinity-mark,
+.confirm-effect {
     --lick-color: rgb(226, 86, 150);
     --scratch-color: rgb(243, 150, 22);
     --headbutt-color: rgb(42, 118, 212);
     --mark-outline-color: rgb(40, 32, 26);
     --pip-color: rgb(40, 32, 26);
+}
+
+/* 확정 연출(임시). 주사위와 미리보기 자리 위에 겹쳐 그리고 누름을 받지 않는다 (D-133, D-144) */
+.confirm-effect {
+    position: absolute;
+    left: 0;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    display: none;
+    --rare-color: rgb(255, 204, 40);
+    --flash-color: rgb(255, 252, 235);
+}
+
+.confirm-effect--playing {
+    display: flex;
 }
 
 /* 주사위 5개가 한 줄로 놓인다 */
