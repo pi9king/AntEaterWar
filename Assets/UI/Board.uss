@@ -318,6 +318,28 @@
     background-color: rgba(255, 255, 255, 0.08);
 }
 
+/* 방식 나(색 면): 면의 바탕을 문양의 옅은 색으로 칠하고 위쪽 가운데(어느 눈에도 점이 없는 자리)에 작은 표식을 단다. 점은 둥글고 어둡다 */
+.die--colored.die--lick {
+    background-color: rgb(250, 200, 222);
+}
+
+.die--colored.die--scratch {
+    background-color: rgb(252, 214, 160);
+}
+
+.die--colored.die--headbutt {
+    background-color: rgb(178, 208, 244);
+}
+
+.die__mark {
+    position: absolute;
+    top: 4px;
+    left: 50%;
+    width: 26px;
+    height: 26px;
+    translate: -50% 0;
+}
+
 /* 남긴 주사위: 금색 테두리로 감싸고 조금 들어 올린다 */
 .die--held {
     border-width: 9px;

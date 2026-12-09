@@ -106,7 +106,9 @@ namespace AntEaterWar.UI
             Session.Rolled += StartRollAnimation;
             Session.Confirmed += PlayConfirmEffect;
             Session.Changed += Refresh;
+            _settings.Changed += ApplySettings;
 
+            ApplySettings();
             RefreshTexts();
             SetTrayOpen(false);
         }
@@ -119,6 +121,20 @@ namespace AntEaterWar.UI
                 Session.Rolled -= StartRollAnimation;
                 Session.Confirmed -= PlayConfirmEffect;
                 Session.Changed -= Refresh;
+            }
+
+            if (_settings)
+            {
+                _settings.Changed -= ApplySettings;
+            }
+        }
+
+        /// [2026-12-10 생성] 연출 설정을 화면에 받는다. 플레이 중에 인스펙터에서 바꿔도 바로 받는다 (작업계획 1단계 끝나는 기준 9)
+        private void ApplySettings()
+        {
+            foreach (var die in _dice)
+            {
+                die.SetFaceStyle(_settings.FaceStyle);
             }
         }
 
