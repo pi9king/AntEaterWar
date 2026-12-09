@@ -6,6 +6,12 @@
     color: rgb(40, 32, 26);
 }
 
+/* 기본 테마가 글자에 주는 여백을 없앤다. 여백은 아래의 클래스마다 준다 */
+.unity-label {
+    margin: 0;
+    padding: 0;
+}
+
 /* 버튼 공통 */
 .button {
     min-width: 88px;
@@ -92,6 +98,7 @@
     display: none;
     align-items: center;
     justify-content: center;
+    padding: 116px 0 16px 0;
     background-color: rgba(10, 8, 6, 0.62);
 }
 
@@ -113,11 +120,12 @@
     display: flex;
 }
 
+/* 위쪽 가진 간식은 가리지 않는다 */
 .dice-tray {
     width: 1600px;
     max-width: 96%;
-    height: 960px;
-    max-height: 94%;
+    height: 944px;
+    max-height: 100%;
     padding: 24px 32px 32px 32px;
     border-radius: 36px;
     border-width: 6px;
