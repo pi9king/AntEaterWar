@@ -23,6 +23,21 @@ namespace AntEaterWar.Tests
             return faces;
         }
 
+        /// [2026-12-09 생성] 눈과 문양의 가중치가 모두 1일 때 이 면들이 나오게 하는 난수열. 주사위마다 눈, 문양 순이고, 계열을 뽑는 값은 tail로 붙인다
+        public static int[] Draws(string pips, string affinities, params int[] tail)
+        {
+            var faces = Of(pips, affinities);
+            var draws = new int[faces.Length * 2 + tail.Length];
+            for (var i = 0; i < faces.Length; i++)
+            {
+                draws[i * 2] = faces[i].Pips - 1;
+                draws[i * 2 + 1] = (int)faces[i].Affinity;
+            }
+
+            tail.CopyTo(draws, faces.Length * 2);
+            return draws;
+        }
+
         /// [2026-12-09 생성] L·S·H 글자를 문양으로 바꾼다
         public static Affinity AffinityOf(char letter)
         {
