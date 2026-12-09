@@ -39,3 +39,6 @@ hud.snacks,간식 {0},Snacks {0}
 hud.draw,뽑기,Draw
 hud.draw_cost,{0} 간식,{0} snacks
 dice.close,닫기,Close
+dice.roll,굴리기,Roll
+dice.rolls_left,남은 굴림 {0},{0} rolls left
+dice.confirm,확정,Confirm

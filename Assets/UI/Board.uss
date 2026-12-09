@@ -6,11 +6,6 @@
     color: rgb(40, 32, 26);
 }
 
-.board Label {
-    margin: 0;
-    padding: 0;
-}
-
 /* 버튼 공통 */
 .button {
     min-width: 88px;
@@ -119,4 +114,185 @@
 .dice-tray__header {
     flex-direction: row;
     justify-content: flex-end;
+}
+
+.dice-tray__body {
+    flex-grow: 1;
+    flex-direction: row;
+}
+
+.dice-tray__main {
+    flex-grow: 1;
+    flex-shrink: 1;
+    justify-content: space-between;
+    margin-right: 24px;
+}
+
+/* 문양의 임시 색. 주사위 면, 미리보기, 대기석 칸의 표식이 함께 쓴다. 색 구성은 5단계에 정한다 (작업계획 1단계 '모델이 잡은 것'의 '임시 그림') */
+.die,
+.affinity-mark {
+    --lick-color: rgb(226, 86, 150);
+    --scratch-color: rgb(243, 150, 22);
+    --headbutt-color: rgb(42, 118, 212);
+    --mark-outline-color: rgb(40, 32, 26);
+    --pip-color: rgb(40, 32, 26);
+}
+
+/* 주사위 5개가 한 줄로 놓인다 */
+.dice-row {
+    flex-direction: row;
+    justify-content: center;
+    align-items: center;
+    height: 240px;
+    padding-top: 24px;
+}
+
+.die {
+    width: 150px;
+    height: 150px;
+    margin: 0 14px;
+    border-width: 5px;
+    border-radius: 28px;
+    border-color: rgb(80, 60, 40);
+    background-color: rgb(252, 248, 238);
+}
+
+.die:disabled {
+    opacity: 1;
+}
+
+/* 굴리기 전의 빈 자리 */
+.die--empty {
+    border-color: rgba(255, 255, 255, 0.35);
+    background-color: rgba(255, 255, 255, 0.08);
+}
+
+/* 남긴 주사위: 금색 테두리로 감싸고 조금 들어 올린다 */
+.die--held {
+    border-width: 9px;
+    border-color: rgb(255, 204, 40);
+    translate: 0 -18px;
+}
+
+/* 미리보기: 지금 확정하면 얻는 것 (D-104) */
+.preview {
+    height: 220px;
+    align-items: center;
+    justify-content: center;
+    color: rgb(248, 244, 230);
+}
+
+.preview__hand {
+    font-size: 60px;
+    -unity-font-definition: url("Fonts/Pretendard-Bold SDF.asset");
+}
+
+.preview__anteater {
+    margin-top: 6px;
+    font-size: 34px;
+    color: rgb(214, 228, 206);
+}
+
+.preview__line {
+    flex-direction: row;
+    align-items: center;
+    height: 64px;
+    margin-top: 8px;
+}
+
+.preview__mark {
+    width: 52px;
+    height: 52px;
+    margin-right: 10px;
+}
+
+.preview__affinity-name {
+    font-size: 34px;
+}
+
+.stars {
+    color: rgb(255, 204, 40);
+    -unity-font-definition: url("Fonts/Pretendard-Bold SDF.asset");
+}
+
+.preview__stars {
+    margin-left: 18px;
+    font-size: 42px;
+}
+
+/* 굴리기, 확정 */
+.dice-tray__actions {
+    flex-direction: row;
+    justify-content: center;
+    padding-bottom: 8px;
+}
+
+.roll-button {
+    width: 380px;
+    height: 140px;
+    margin-right: 32px;
+    align-items: center;
+    justify-content: center;
+    background-color: rgb(255, 214, 102);
+    border-color: rgb(196, 140, 30);
+}
+
+.roll-button__title {
+    font-size: 50px;
+}
+
+.roll-button__count {
+    font-size: 28px;
+    -unity-font-definition: url("Fonts/Pretendard-Regular SDF.asset");
+}
+
+.confirm-button {
+    width: 320px;
+    height: 140px;
+    font-size: 50px;
+    background-color: rgb(162, 224, 150);
+    border-color: rgb(84, 150, 72);
+}
+
+/* 족보 일람: 낮은 족보부터 이름과 조건. 지금 결과의 족보를 강조한다 (D-146) */
+.hand-list {
+    width: 620px;
+    flex-shrink: 0;
+    padding: 14px;
+    border-radius: 22px;
+    background-color: rgba(0, 0, 0, 0.24);
+    justify-content: space-between;
+}
+
+.hand-row {
+    flex-direction: row;
+    align-items: center;
+    flex-grow: 1;
+    padding: 4px 12px;
+    border-radius: 12px;
+}
+
+.hand-row__name {
+    width: 230px;
+    flex-shrink: 0;
+    font-size: 27px;
+    color: rgb(244, 240, 226);
+    -unity-font-definition: url("Fonts/Pretendard-Bold SDF.asset");
+}
+
+.hand-row__rule {
+    flex-grow: 1;
+    flex-shrink: 1;
+    font-size: 21px;
+    white-space: normal;
+    color: rgb(198, 212, 192);
+}
+
+.hand-row--current {
+    background-color: rgb(255, 214, 102);
+}
+
+.hand-row--current .hand-row__name,
+.hand-row--current .hand-row__rule {
+    color: rgb(40, 32, 26);
 }

@@ -1,4 +1,4 @@
-<ui:UXML xmlns:ui="UnityEngine.UIElements" editor-extension-mode="False">
+<ui:UXML xmlns:ui="UnityEngine.UIElements" xmlns:aew="AntEaterWar.UI" editor-extension-mode="False">
     <Style src="Board.uss" />
     <ui:VisualElement name="board" class="board">
         <ui:VisualElement name="hud-top" class="hud-top">
@@ -15,6 +15,28 @@
             <ui:VisualElement name="dice-tray" class="dice-tray">
                 <ui:VisualElement class="dice-tray__header">
                     <ui:Button name="close-button" text="#dice.close" class="button dice-tray__close" />
+                </ui:VisualElement>
+                <ui:VisualElement class="dice-tray__body">
+                    <ui:VisualElement class="dice-tray__main">
+                        <ui:VisualElement name="dice-row" class="dice-row" />
+                        <ui:VisualElement name="preview" class="preview">
+                            <ui:Label name="preview-hand" class="preview__hand" />
+                            <ui:Label name="preview-anteater" class="preview__anteater" />
+                            <ui:VisualElement class="preview__line">
+                                <aew:AffinityMark name="preview-affinity-mark" class="preview__mark" />
+                                <ui:Label name="preview-affinity-name" class="preview__affinity-name" />
+                                <ui:Label name="preview-stars" class="stars preview__stars" />
+                            </ui:VisualElement>
+                        </ui:VisualElement>
+                        <ui:VisualElement class="dice-tray__actions">
+                            <ui:Button name="roll-button" class="button roll-button">
+                                <ui:Label text="#dice.roll" class="roll-button__title" picking-mode="Ignore" />
+                                <ui:Label name="rolls-left" class="roll-button__count" picking-mode="Ignore" />
+                            </ui:Button>
+                            <ui:Button name="confirm-button" text="#dice.confirm" class="button confirm-button" />
+                        </ui:VisualElement>
+                    </ui:VisualElement>
+                    <ui:VisualElement name="hand-list" class="hand-list" />
                 </ui:VisualElement>
             </ui:VisualElement>
         </ui:VisualElement>

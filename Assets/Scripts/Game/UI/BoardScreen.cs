@@ -1,5 +1,6 @@
 using System;
 using AntEaterWar.Data;
+using AntEaterWar.Dice;
 using AntEaterWar.Localization;
 using AntEaterWar.Run;
 using UnityEngine;
@@ -7,10 +8,13 @@ using UnityEngine.UIElements;
 
 namespace AntEaterWar.UI
 {
-    /// [2026-12-10 생성] 판 화면 컨트롤러. 화면의 입력을 한 곳에서 받아 판(RunSession)에 넘기고, 판의 상태를 화면에 그린다 (개발규칙 4절 '입력', 기획서 6절 '판 화면의 UI 요소')
+    /// [2026-12-10 생성] 판 화면 컨트롤러. 화면의 입력을 한 곳에서 받아 판(RunSession)에 넘기고, 판의 상태를 화면에 그린다. 굴릴 수 있는지 같은 규칙은 판에 묻는다 (개발규칙 4절 '입력', 기획서 6절 '판 화면의 UI 요소')
     [RequireComponent(typeof(UIDocument))]
     public sealed class BoardScreen : MonoBehaviour
     {
+        /// [2026-12-10 생성] 별 수(0~3)마다 보이는 별 기호. 별 등급이 없는 족보(0)는 비운다
+        private static readonly string[] StarTexts = { string.Empty, "★", "★★", "★★★" };
+
         private UIDocument _document;
         private StringTable _table;
         private PresentationSettings _settings;
@@ -20,6 +24,16 @@ namespace AntEaterWar.UI
         private Button _drawButton;
         private VisualElement _overlay;
         private Button _closeButton;
+        private DieView[] _dice;
+        private Button _rollButton;
+        private Label _rollsLeft;
+        private Button _confirmButton;
+        private Label _previewHand;
+        private Label _previewAnteater;
+        private AffinityMark _previewMark;
+        private Label _previewAffinityName;
+        private Label _previewStars;
+        private VisualElement[] _handRows;
 
         /// [2026-12-10 생성] 화면이 보이는 판. Init 전에는 null
         public RunSession Session { get; private set; }
@@ -46,15 +60,26 @@ namespace AntEaterWar.UI
             _drawButton = Find<Button>(root, "draw-button");
             _overlay = Find<VisualElement>(root, "dice-overlay");
             _closeButton = Find<Button>(root, "close-button");
+            _rollButton = Find<Button>(root, "roll-button");
+            _rollsLeft = Find<Label>(root, "rolls-left");
+            _confirmButton = Find<Button>(root, "confirm-button");
+            _previewHand = Find<Label>(root, "preview-hand");
+            _previewAnteater = Find<Label>(root, "preview-anteater");
+            _previewMark = Find<AffinityMark>(root, "preview-affinity-mark");
+            _previewAffinityName = Find<Label>(root, "preview-affinity-name");
+            _previewStars = Find<Label>(root, "preview-stars");
             _uxmlTexts = new UxmlTexts(root);
+            _dice = CreateDice(Find<VisualElement>(root, "dice-row"));
+            _handRows = CreateHandRows(Find<VisualElement>(root, "hand-list"));
 
             _drawButton.clicked += OpenTray;
             _closeButton.clicked += CloseTray;
+            _rollButton.clicked += Roll;
+            _confirmButton.clicked += Confirm;
             Session.Changed += Refresh;
 
-            _uxmlTexts.Apply(_table);
+            RefreshTexts();
             SetTrayOpen(false);
-            Refresh();
         }
 
         /// [2026-12-10 생성] 판에 건 구독을 푼다
@@ -64,6 +89,44 @@ namespace AntEaterWar.UI
             {
                 Session.Changed -= Refresh;
             }
+        }
+
+        /// [2026-12-10 생성] 주사위 5개를 만든다. 누르면 남긴 표시를 바꾼다
+        private DieView[] CreateDice(VisualElement row)
+        {
+            var dice = new DieView[HandRules.DiceCount];
+            for (var i = 0; i < dice.Length; i++)
+            {
+                var index = i;
+                dice[i] = new DieView { name = $"die-{i}" };
+                dice[i].AddManipulator(new Clickable(() => ToggleHeld(index)));
+                row.Add(dice[i]);
+            }
+
+            return dice;
+        }
+
+        /// [2026-12-10 생성] 족보 일람의 11줄을 낮은 족보부터 만든다. 줄마다 이름과 조건이다 (D-146)
+        private static VisualElement[] CreateHandRows(VisualElement list)
+        {
+            var hands = (Hand[])Enum.GetValues(typeof(Hand));
+            Array.Sort(hands);
+            var rows = new VisualElement[hands.Length];
+            foreach (var hand in hands)
+            {
+                var row = new VisualElement();
+                row.AddToClassList("hand-row");
+                var handName = new Label { name = "hand-name" };
+                handName.AddToClassList("hand-row__name");
+                row.Add(handName);
+                var handRule = new Label { name = "hand-rule" };
+                handRule.AddToClassList("hand-row__rule");
+                row.Add(handRule);
+                rows[(int)hand] = row;
+                list.Add(row);
+            }
+
+            return rows;
         }
 
         /// [2026-12-10 생성] 뽑기 버튼. 주사위판을 띄운다. 뽑기 값은 처음 굴릴 때 낸다 (뽑기 순서 1)
@@ -78,6 +141,24 @@ namespace AntEaterWar.UI
             SetTrayOpen(false);
         }
 
+        /// [2026-12-10 생성] 굴리기 버튼. 판이 굴린다
+        private void Roll()
+        {
+            Session.Roll();
+        }
+
+        /// [2026-12-10 생성] 주사위를 누름. 그 주사위의 남긴 표시를 바꾼다
+        private void ToggleHeld(int index)
+        {
+            Session.SetHeld(index, !Session.Held[index]);
+        }
+
+        /// [2026-12-10 생성] 확정 버튼. 판이 족보를 정하고 개미핥기를 대기석에 넣는다
+        private void Confirm()
+        {
+            Session.Confirm();
+        }
+
         /// [2026-12-10 생성] 주사위판을 띄우거나 닫는다
         private void SetTrayOpen(bool open)
         {
@@ -85,11 +166,55 @@ namespace AntEaterWar.UI
             _overlay.EnableInClassList("dice-overlay--open", open);
         }
 
-        /// [2026-12-10 생성] 판의 상태(간식, 다음 뽑기 값)를 화면에 그린다
+        /// [2026-12-10 생성] 지금 언어로 글자를 모두 넣는다(UXML의 키, 족보 일람). 판의 상태에 딸린 글자는 Refresh가 넣는다
+        private void RefreshTexts()
+        {
+            _uxmlTexts.Apply(_table);
+            for (var i = 0; i < _handRows.Length; i++)
+            {
+                _handRows[i].Q<Label>("hand-name").text = _table.Get(TextKeys.HandName((Hand)i));
+                _handRows[i].Q<Label>("hand-rule").text = _table.Get(TextKeys.HandRule((Hand)i));
+            }
+
+            Refresh();
+        }
+
+        /// [2026-12-10 생성] 판의 상태(간식, 뽑기 값, 주사위, 남긴 표시, 버튼, 남은 굴림, 미리보기, 일람의 강조)를 화면에 그린다
         private void Refresh()
         {
             _snacks.text = string.Format(_table.Get("hud.snacks"), Session.Snacks);
             _drawCost.text = string.Format(_table.Get("hud.draw_cost"), Session.NextDrawCost);
+            for (var i = 0; i < _dice.Length; i++)
+            {
+                _dice[i].Show(Session.Faces[i]);
+                _dice[i].EnableInClassList(DieView.HeldUssClassName, Session.Held[i]);
+                _dice[i].SetEnabled(Session.CanHold);
+            }
+
+            _rollButton.SetEnabled(Session.CanRoll);
+            _rollsLeft.text = string.Format(_table.Get("dice.rolls_left"), Session.RollsLeft);
+            _confirmButton.SetEnabled(Session.CanConfirm);
+            RefreshPreview();
+        }
+
+        /// [2026-12-10 생성] 미리보기와 일람의 강조. 굴리기 전에는 비운다 (D-104, D-146)
+        private void RefreshPreview()
+        {
+            var preview = Session.Preview;
+            _previewHand.text = preview.HasValue ? _table.Get(TextKeys.HandName(preview.Value.Hand)) : string.Empty;
+            _previewAnteater.text = preview.HasValue ? _table.Get(TextKeys.AnteaterName(preview.Value.AnteaterId)) : string.Empty;
+            _previewAffinityName.text = preview.HasValue ? _table.Get(TextKeys.AffinityName(preview.Value.Affinity)) : string.Empty;
+            _previewStars.text = preview.HasValue ? StarTexts[preview.Value.Stars] : string.Empty;
+            _previewMark.style.display = preview.HasValue ? DisplayStyle.Flex : DisplayStyle.None;
+            if (preview.HasValue)
+            {
+                _previewMark.Affinity = preview.Value.Affinity;
+            }
+
+            for (var i = 0; i < _handRows.Length; i++)
+            {
+                _handRows[i].EnableInClassList("hand-row--current", preview.HasValue && (int)preview.Value.Hand == i);
+            }
         }
 
         /// [2026-12-10 생성] 이름으로 요소를 찾는다. 없으면 거절한다
