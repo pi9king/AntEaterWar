@@ -1,4 +1,22 @@
 <ui:UXML xmlns:ui="UnityEngine.UIElements" editor-extension-mode="False">
     <Style src="Board.uss" />
-    <ui:VisualElement name="board" class="board" />
+    <ui:VisualElement name="board" class="board">
+        <ui:VisualElement name="hud-top" class="hud-top">
+            <ui:Label name="snacks" class="snacks" />
+        </ui:VisualElement>
+        <ui:VisualElement name="field" class="field" />
+        <ui:VisualElement name="draw-row" class="draw-row">
+            <ui:Button name="draw-button" class="button draw-button">
+                <ui:Label text="#hud.draw" class="draw-button__title" picking-mode="Ignore" />
+                <ui:Label name="draw-cost" class="draw-button__cost" picking-mode="Ignore" />
+            </ui:Button>
+        </ui:VisualElement>
+        <ui:VisualElement name="dice-overlay" class="dice-overlay">
+            <ui:VisualElement name="dice-tray" class="dice-tray">
+                <ui:VisualElement class="dice-tray__header">
+                    <ui:Button name="close-button" text="#dice.close" class="button dice-tray__close" />
+                </ui:VisualElement>
+            </ui:VisualElement>
+        </ui:VisualElement>
+    </ui:VisualElement>
 </ui:UXML>

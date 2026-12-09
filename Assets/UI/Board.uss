@@ -1,5 +1,122 @@
-/* [2026-12-10 생성] 판 화면. 마당은 2단계에 그리므로 단색 바탕만 둔다. 배치는 임시다(작업계획 1단계 '모델이 잡은 것'의 '화면 배치') */
+/* [2026-12-10 생성] 판 화면. 마당은 2단계에 그리므로 단색 바탕만 둔다. 배치는 임시다(작업계획 1단계 '모델이 잡은 것'의 '화면 배치').
+   누르는 요소는 기준 해상도에서 88×88 이상이다(D-120, 크기 규격은 2단계에 정한다) */
 .board {
     flex-grow: 1;
     background-color: rgb(118, 152, 92);
+    color: rgb(40, 32, 26);
+}
+
+.board Label {
+    margin: 0;
+    padding: 0;
+}
+
+/* 버튼 공통 */
+.button {
+    min-width: 88px;
+    min-height: 88px;
+    margin: 0;
+    padding: 8px 24px;
+    border-width: 0 0 6px 0;
+    border-radius: 18px;
+    border-color: rgb(150, 120, 80);
+    background-color: rgb(255, 244, 214);
+    color: rgb(40, 32, 26);
+    font-size: 36px;
+    -unity-font-definition: url("Fonts/Pretendard-Bold SDF.asset");
+}
+
+.button:hover {
+    background-color: rgb(255, 250, 232);
+}
+
+.button:active {
+    border-bottom-width: 0;
+    margin-top: 6px;
+}
+
+.button:disabled {
+    opacity: 1;
+    background-color: rgb(170, 164, 150);
+    border-color: rgb(130, 124, 112);
+    color: rgb(110, 104, 94);
+}
+
+/* 위: 가진 간식 */
+.hud-top {
+    flex-direction: row;
+    padding: 28px 36px 0 36px;
+}
+
+.snacks {
+    padding: 12px 28px;
+    border-radius: 18px;
+    background-color: rgba(40, 32, 26, 0.78);
+    color: rgb(255, 236, 170);
+    font-size: 40px;
+    -unity-font-definition: url("Fonts/Pretendard-Bold SDF.asset");
+}
+
+/* 마당 자리 */
+.field {
+    flex-grow: 1;
+}
+
+/* 오른쪽 아래: 뽑기 버튼 */
+.draw-row {
+    flex-direction: row;
+    justify-content: flex-end;
+    padding: 0 36px 24px 36px;
+}
+
+.draw-button {
+    width: 260px;
+    height: 150px;
+    align-items: center;
+    justify-content: center;
+    background-color: rgb(255, 214, 102);
+    border-color: rgb(196, 140, 30);
+}
+
+.draw-button__title {
+    font-size: 48px;
+}
+
+.draw-button__cost {
+    font-size: 30px;
+    -unity-font-definition: url("Fonts/Pretendard-Regular SDF.asset");
+}
+
+/* 주사위판: 화면 가운데에 뜨는 큰 판. 바탕은 어둡게 덮는다 (D-63, D-103) */
+.dice-overlay {
+    position: absolute;
+    left: 0;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    background-color: rgba(10, 8, 6, 0.62);
+}
+
+.dice-overlay--open {
+    display: flex;
+}
+
+.dice-tray {
+    width: 1600px;
+    max-width: 96%;
+    height: 960px;
+    max-height: 94%;
+    padding: 24px 32px 32px 32px;
+    border-radius: 36px;
+    border-width: 6px;
+    border-color: rgb(92, 62, 36);
+    background-color: rgb(56, 92, 70);
+}
+
+.dice-tray__header {
+    flex-direction: row;
+    justify-content: flex-end;
 }

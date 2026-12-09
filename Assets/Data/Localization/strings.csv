@@ -35,3 +35,7 @@ anteater.basic_flush.name,플러시 개미핥기,Flush Anteater
 anteater.basic_four_dice.name,포 다이스 개미핥기,Four Dice Anteater
 anteater.basic_five_dice.name,파이브 다이스 개미핥기,Five Dice Anteater
 anteater.basic_straight_flush.name,스트레이트 플러시 개미핥기,Straight Flush Anteater
+hud.snacks,간식 {0},Snacks {0}
+hud.draw,뽑기,Draw
+hud.draw_cost,{0} 간식,{0} snacks
+dice.close,닫기,Close
