@@ -4,6 +4,7 @@
     "references": [
         "AntEaterWar.Core",
         "AntEaterWar.Game",
+        "AntEaterWar.Editor",
         "UnityEngine.TestRunner",
         "UnityEditor.TestRunner"
     ],
