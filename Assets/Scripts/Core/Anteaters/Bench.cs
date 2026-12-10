@@ -57,20 +57,10 @@ namespace AntEaterWar.Anteaters
             _slots[index] = slot;
         }
 
-        /// [2026-12-09 생성] 칸의 값을 검사해 칸을 만든다. 모르는 ID, 정의되지 않은 계열, 0~3 밖의 별, 1보다 작은 수량은 거절한다
+        /// [2026-12-09 생성, 2026-12-10 변경] 칸의 값을 검사해 칸을 만든다. 모르는 ID, 정의되지 않은 계열, 0~3 밖의 별(개미핥기의 검사), 1보다 작은 수량은 거절한다
         private static BenchSlot Checked(string anteaterId, Affinity affinity, int stars, int count)
         {
-            BasicAnteaters.HandOf(anteaterId);
-            if (!Enum.IsDefined(typeof(Affinity), affinity))
-            {
-                throw new ArgumentOutOfRangeException(nameof(affinity), affinity, "정의되지 않은 계열이다");
-            }
-
-            if (stars < StarRules.NoStars || stars > StarRules.MaxStars)
-            {
-                throw new ArgumentOutOfRangeException(nameof(stars), stars, $"별은 {StarRules.NoStars}~{StarRules.MaxStars}이어야 한다");
-            }
-
+            new Anteater(anteaterId, affinity, stars);
             if (count < 1)
             {
                 throw new ArgumentOutOfRangeException(nameof(count), count, "수량은 1 이상이어야 한다");
