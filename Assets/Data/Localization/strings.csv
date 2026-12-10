@@ -1,20 +1,20 @@
 key,ko,en
 hand.no_hand.name,족보 없음,No Hand
-hand.no_hand.rule,같은 눈이 없고 네 개 연속도 아니다,No matching pips and no four in a row
+hand.no_hand.rule,다른 족보가 아닐 때,None of the other hands
 hand.one_pair.name,원 페어,One Pair
-hand.one_pair.rule,같은 눈 2개가 한 쌍뿐이다,Exactly one pair of matching pips
+hand.one_pair.rule,같은 눈 2개,Two matching pips
 hand.two_pair.name,투 페어,Two Pair
 hand.two_pair.rule,같은 눈 2개가 두 쌍,Two pairs of matching pips
 hand.triple.name,트리플,Triple
-hand.triple.rule,같은 눈 3개. 나머지 둘은 서로 다르다,Three matching pips. The other two differ
+hand.triple.rule,같은 눈 3개,Three matching pips
 hand.small_straight.name,스몰 스트레이트,Small Straight
-hand.small_straight.rule,네 개 연속. 다섯 개 연속은 아니다,Four in a row but not five
+hand.small_straight.rule,네 개 연속,Four in a row
 hand.full_house.name,풀 하우스,Full House
 hand.full_house.rule,같은 눈 3개와 다른 같은 눈 2개,Three matching pips and a different pair
 hand.large_straight.name,라지 스트레이트,Large Straight
-hand.large_straight.rule,다섯 개 연속. 문양이 모두 같지는 않다,Five in a row. Symbols not all the same
+hand.large_straight.rule,다섯 개 연속,Five in a row
 hand.flush.name,플러시,Flush
-hand.flush.rule,문양이 모두 같다. 다섯 개 연속은 아니다,All symbols the same. Not five in a row
+hand.flush.rule,문양이 모두 같다,All symbols the same
 hand.four_dice.name,포 다이스,Four Dice
 hand.four_dice.rule,같은 눈 4개,Four matching pips
 hand.five_dice.name,파이브 다이스,Five Dice
@@ -42,6 +42,7 @@ dice.close,닫기,Close
 dice.roll,굴리기,Roll
 dice.rolls_left,남은 굴림 {0},{0} rolls left
 dice.confirm,확정,Confirm
+dice.highest_hand,여러 족보에 맞으면 가장 높은 족보가 된다,The highest matching hand counts
 bench.toggle,대기석,Bench
 bench.prev,◀,◀
 bench.next,▶,▶

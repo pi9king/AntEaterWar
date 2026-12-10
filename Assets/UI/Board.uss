@@ -437,6 +437,18 @@
     justify-content: space-between;
 }
 
+/* 족보 일람 머리의 안내 한 줄. 족보 줄보다 작고 옅게 두고, 길면 줄을 바꾼다 (D-148) */
+.hand-list__note {
+    flex-shrink: 0;
+    margin-bottom: 6px;
+    padding: 0 12px 8px 12px;
+    border-bottom-width: 1px;
+    border-color: rgba(198, 212, 192, 0.25);
+    font-size: 18px;
+    white-space: normal;
+    color: rgb(158, 178, 152);
+}
+
 .hand-row {
     flex-direction: row;
     align-items: center;

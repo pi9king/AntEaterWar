@@ -123,6 +123,22 @@ namespace AntEaterWar.Tests
             }
         }
 
+        /// [2026-12-10 생성] 족보 일람의 머리에 "가장 높은 족보가 된다"는 안내 한 줄이 보이고, 글자는 번역표의 값이며, 첫 족보 줄보다 위에 겹치지 않게 있다 (기획서 D-148)
+        [UnityTest]
+        public IEnumerator ShouldShowHighestHandNoteAboveFirstHandRow()
+        {
+            yield return OpenBoard(BoardFixture.NewSession());
+
+            var list = _board.Q<VisualElement>("hand-list");
+            var note = _board.Q<Label>("hand-note");
+            var firstRow = list.Query<VisualElement>(className: "hand-row").First();
+            Assert.That(list.Contains(note), Is.True, "안내는 족보 일람 안에 있다");
+            Assert.That(BoardFixture.IsShown(note), Is.True);
+            Assert.That(note.worldBound.height, Is.GreaterThan(0f));
+            Assert.That(note.text, Is.EqualTo(_board.Table.Get("dice.highest_hand")));
+            Assert.That(note.worldBound.yMax, Is.LessThanOrEqualTo(firstRow.worldBound.yMin), "안내가 첫 족보 줄보다 위에 있다");
+        }
+
         /// [2026-12-10 생성] 굴린 뒤 주사위를 누르면 남긴 표시가 켜지고 다시 누르면 꺼진다. 남긴 주사위에는 표시가 보인다 (뽑기 순서 3)
         [UnityTest]
         public IEnumerator ShouldToggleHeldMarkWhenDieIsPressedAfterRolling()

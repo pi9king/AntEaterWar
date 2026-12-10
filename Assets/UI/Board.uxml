@@ -47,7 +47,9 @@
                         </ui:VisualElement>
                         <aew:ConfirmEffectView name="confirm-effect" />
                     </ui:VisualElement>
-                    <ui:VisualElement name="hand-list" class="hand-list" />
+                    <ui:VisualElement name="hand-list" class="hand-list">
+                        <ui:Label name="hand-note" text="#dice.highest_hand" class="hand-list__note" />
+                    </ui:VisualElement>
                 </ui:VisualElement>
             </ui:VisualElement>
             <ui:VisualElement name="dice-skip" class="dice-skip" />

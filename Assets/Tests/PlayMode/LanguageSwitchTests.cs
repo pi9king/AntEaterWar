@@ -57,6 +57,20 @@ namespace AntEaterWar.Tests
             Assert.That(_board.Q<Label>("bench-slot-name").text, Is.EqualTo(_board.Table.Get(TextKeys.HandName(Hand.Triple))));
         }
 
+        /// [2026-12-10 생성] 언어를 바꾸면 족보 일람 머리의 안내 한 줄도 그 언어의 글자로 바뀐다 (기획서 D-148)
+        [UnityTest]
+        public IEnumerator ShouldSwitchHighestHandNoteWhenLanguageSettingChanges()
+        {
+            var note = _board.Q<Label>("hand-note");
+            var korean = _board.Table.Get("dice.highest_hand");
+            Assert.That(note.text, Is.EqualTo(korean), "처음에는 한국어다");
+
+            _board.Settings.Language = Language.English;
+            yield return null;
+
+            Assert.That(note.text, Is.EqualTo(_board.Table.Get("dice.highest_hand")).And.Not.EqualTo(korean));
+        }
+
         /// [2026-12-10 생성] 다시 한국어로 바꾸면 한국어 글자로 돌아온다
         [UnityTest]
         public IEnumerator ShouldSwitchBackToKorean()
