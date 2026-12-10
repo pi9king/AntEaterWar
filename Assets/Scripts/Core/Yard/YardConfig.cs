@@ -35,8 +35,8 @@ namespace AntEaterWar.Yard
             }
 
             var path = new YardPath(Corners, CornerRadius);
-            RequirePositive(PathWidth, nameof(PathWidth));
-            RequirePositive(SpotDiameter, nameof(SpotDiameter));
+            Require.Positive(PathWidth, nameof(PathWidth));
+            Require.Positive(SpotDiameter, nameof(SpotDiameter));
             if (Spots == null)
             {
                 throw new ArgumentException("자리 목록이 없다", nameof(Spots));
@@ -65,15 +65,6 @@ namespace AntEaterWar.Yard
                         throw new ArgumentException($"{j}번과 {i}번 자리가 겹친다 (가운데끼리 {between}, 지름 {SpotDiameter})", nameof(Spots));
                     }
                 }
-            }
-        }
-
-        /// [2026-12-10 생성] 0보다 큰 유한한 수인지 본다
-        private static void RequirePositive(double value, string name)
-        {
-            if (double.IsNaN(value) || double.IsInfinity(value) || value <= 0)
-            {
-                throw new ArgumentException($"{name}은 0보다 큰 수여야 한다 (값 {value})", name);
             }
         }
     }

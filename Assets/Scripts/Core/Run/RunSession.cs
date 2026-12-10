@@ -258,9 +258,9 @@ namespace AntEaterWar.Run
         /// [2026-12-09 생성] 묶음을 검사해 판에 넣는다. 굴리기 전이면 면·남긴 표시·계열이 모두 기본값이어야 하고, 굴린 뒤면 면이 바르고 계열이 가장 많은 문양이어야 한다
         private void Load(RunState state)
         {
-            RequireAtLeast(state.Snacks, 0, nameof(state.Snacks));
-            RequireAtLeast(state.DrawCount, 0, nameof(state.DrawCount));
-            RequireAtLeast(state.RollCount, 0, nameof(state.RollCount));
+            Require.AtLeast(state.Snacks, 0, nameof(state.Snacks));
+            Require.AtLeast(state.DrawCount, 0, nameof(state.DrawCount));
+            Require.AtLeast(state.RollCount, 0, nameof(state.RollCount));
             if (state.RollCount > _config.Roll.MaxRolls)
             {
                 throw new ArgumentException($"굴린 횟수({state.RollCount})가 최대 굴림({_config.Roll.MaxRolls})을 넘는다", nameof(state));
@@ -311,15 +311,6 @@ namespace AntEaterWar.Run
             if (rolled)
             {
                 UpdatePreview(state.Affinity);
-            }
-        }
-
-        /// [2026-12-09 생성] 하한 이상인지 본다
-        private static void RequireAtLeast(int value, int min, string name)
-        {
-            if (value < min)
-            {
-                throw new ArgumentException($"{name}은 {min} 이상이어야 한다 (값 {value})", name);
             }
         }
 

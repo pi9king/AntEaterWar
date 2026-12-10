@@ -35,9 +35,9 @@ namespace AntEaterWar.Run
         /// [2026-12-09 생성, 2026-12-10 변경] 음수인 간식·뽑기 값, 1보다 작은 집의 체력, 빠지거나 잘못된 굴림·별·전투·웨이브 설정을 ArgumentException으로 거절한다
         public void Validate()
         {
-            RequireNotNegative(StartingSnacks, nameof(StartingSnacks));
-            RequireNotNegative(DrawBaseCost, nameof(DrawBaseCost));
-            RequireNotNegative(DrawCostStep, nameof(DrawCostStep));
+            Require.AtLeast(StartingSnacks, 0, nameof(StartingSnacks));
+            Require.AtLeast(DrawBaseCost, 0, nameof(DrawBaseCost));
+            Require.AtLeast(DrawCostStep, 0, nameof(DrawCostStep));
             if (Roll == null)
             {
                 throw new ArgumentException("굴림 설정이 없다", nameof(Roll));
@@ -63,15 +63,6 @@ namespace AntEaterWar.Run
             }
 
             Waves.Validate();
-        }
-
-        /// [2026-12-09 생성] 0 이상인지 본다
-        private static void RequireNotNegative(int value, string name)
-        {
-            if (value < 0)
-            {
-                throw new ArgumentException($"{name}은 0 이상이어야 한다 (값 {value})", name);
-            }
         }
     }
 }
