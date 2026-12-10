@@ -1,0 +1,105 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 59a6dcd92fdb01849bd1cd1c1834e349, type: 3}
+  m_Name: yard_zigzag
+  m_EditorClassIdentifier: AntEaterWar.Game::AntEaterWar.Data.YardLayout
+  Config:
+    Id: yard_zigzag
+    Corners:
+    - X: 300
+      Y: 839
+    - X: 300
+      Y: 171
+    - X: 630
+      Y: 171
+    - X: 630
+      Y: 839
+    - X: 960
+      Y: 839
+    - X: 960
+      Y: 171
+    - X: 1290
+      Y: 171
+    - X: 1290
+      Y: 839
+    - X: 1620
+      Y: 839
+    - X: 1620
+      Y: 171
+    CornerRadius: 60
+    PathWidth: 110
+    SpotDiameter: 140
+    Spots:
+    - Position:
+        X: 465
+        Y: 310
+      OpenAtStart: 0
+    - Position:
+        X: 465
+        Y: 480
+      OpenAtStart: 1
+    - Position:
+        X: 465
+        Y: 650
+      OpenAtStart: 1
+    - Position:
+        X: 465
+        Y: 820
+      OpenAtStart: 0
+    - Position:
+        X: 1125
+        Y: 310
+      OpenAtStart: 0
+    - Position:
+        X: 1125
+        Y: 480
+      OpenAtStart: 1
+    - Position:
+        X: 1125
+        Y: 650
+      OpenAtStart: 1
+    - Position:
+        X: 1125
+        Y: 820
+      OpenAtStart: 0
+    - Position:
+        X: 795
+        Y: 190
+      OpenAtStart: 0
+    - Position:
+        X: 795
+        Y: 360
+      OpenAtStart: 1
+    - Position:
+        X: 795
+        Y: 530
+      OpenAtStart: 1
+    - Position:
+        X: 795
+        Y: 700
+      OpenAtStart: 0
+    - Position:
+        X: 1455
+        Y: 190
+      OpenAtStart: 0
+    - Position:
+        X: 1455
+        Y: 360
+      OpenAtStart: 1
+    - Position:
+        X: 1455
+        Y: 530
+      OpenAtStart: 1
+    - Position:
+        X: 1455
+        Y: 700
+      OpenAtStart: 0

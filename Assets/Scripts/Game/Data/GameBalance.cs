@@ -9,5 +9,8 @@ namespace AntEaterWar.Data
     {
         /// [2026-12-09 생성] 판 하나의 수치(시작 간식, 뽑기 값, 굴림, 별 등급의 구간). 판은 이 객체를 그대로 받는다
         public RunConfig Run;
+
+        /// [2026-12-10 생성] 판이 쓸 길 시안 (기획서 D-150)
+        public YardLayout Yard;
     }
 }

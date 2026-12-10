@@ -40,3 +40,4 @@ MonoBehaviour:
       - Hand: 8
         TwoStarsFrom: 14
         ThreeStarsFrom: 22
+  Yard: {fileID: 11400000, guid: 563acec3739c0d442935a22aa55474f3, type: 2}

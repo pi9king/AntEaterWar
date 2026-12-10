@@ -27,6 +27,16 @@ namespace AntEaterWar.Tests
             Assert.DoesNotThrow(() => Load().Run.Validate());
         }
 
+        /// [2026-12-10 생성] 수치 에셋이 길 시안 폴더의 시안 하나를 가리킨다. 어느 시안인지는 못 박지 않는다 (D-150)
+        [Test]
+        public void ShouldPointToYardDraftInYardFolder()
+        {
+            var yard = Load().Yard;
+
+            Assert.That(yard, Is.Not.Null, "수치 에셋이 길 시안을 가리키지 않는다");
+            Assert.That(AssetDatabase.GetAssetPath(yard), Does.StartWith(YardDataTests.Folder + "/"));
+        }
+
         /// [2026-12-09 생성] 별 등급의 구분 가운데 [확정]인 것만 본다. 족보 없음·스몰 스트레이트·라지 스트레이트·파이브 다이스는 구간이 없고, 풀 하우스·포 다이스는 있다 (기획서 D-57, D-95)
         [TestCase(Hand.NoHand, false)]
         [TestCase(Hand.SmallStraight, false)]
