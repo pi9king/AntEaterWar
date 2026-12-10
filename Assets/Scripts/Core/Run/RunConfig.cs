@@ -1,4 +1,5 @@
 using System;
+using AntEaterWar.Combat;
 using AntEaterWar.Dice;
 
 namespace AntEaterWar.Run
@@ -22,7 +23,16 @@ namespace AntEaterWar.Run
         /// [2026-12-09 생성] 별 등급의 구간
         public StarConfig Stars;
 
-        /// [2026-12-09 생성] 음수인 간식·뽑기 값과 빠지거나 잘못된 굴림·별 설정을 ArgumentException으로 거절한다
+        /// [2026-12-10 생성] 판을 시작할 때 집의 체력 (기획서 3절 '패배 규칙', 5절 '전투 수치')
+        public int HouseHealth;
+
+        /// [2026-12-10 생성] 전투의 수치
+        public CombatConfig Combat;
+
+        /// [2026-12-10 생성] 웨이브의 수치
+        public WaveConfig Waves;
+
+        /// [2026-12-09 생성, 2026-12-10 변경] 음수인 간식·뽑기 값, 1보다 작은 집의 체력, 빠지거나 잘못된 굴림·별·전투·웨이브 설정을 ArgumentException으로 거절한다
         public void Validate()
         {
             RequireNotNegative(StartingSnacks, nameof(StartingSnacks));
@@ -40,6 +50,19 @@ namespace AntEaterWar.Run
             }
 
             Stars.Validate();
+            Require.AtLeast(HouseHealth, 1, nameof(HouseHealth));
+            if (Combat == null)
+            {
+                throw new ArgumentException("전투 설정이 없다", nameof(Combat));
+            }
+
+            Combat.Validate();
+            if (Waves == null)
+            {
+                throw new ArgumentException("웨이브 설정이 없다", nameof(Waves));
+            }
+
+            Waves.Validate();
         }
 
         /// [2026-12-09 생성] 0 이상인지 본다

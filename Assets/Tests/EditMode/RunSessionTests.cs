@@ -293,7 +293,7 @@ namespace AntEaterWar.Tests
             Assert.That(changes, Is.EqualTo(3));
         }
 
-        /// [2026-12-09 생성, 2026-12-10 변경] 음수인 간식·뽑기 값, 빠진 굴림·별 설정, 잘못된 하위 설정, 빠진 난수, 빠지거나 잘못된 길 시안은 판을 시작하지 않는다
+        /// [2026-12-09 생성, 2026-12-10 변경] 음수인 간식·뽑기 값, 1보다 작은 집의 체력, 빠진 굴림·별·전투·웨이브 설정, 잘못된 하위 설정, 빠진 난수, 빠지거나 잘못된 길 시안은 판을 시작하지 않는다
         [Test]
         public void ShouldRejectInvalidConfigOrRandom()
         {
@@ -308,6 +308,11 @@ namespace AntEaterWar.Tests
             AssertRejected(c => c.Stars = null);
             AssertRejected(c => c.Roll.MaxRolls = 0);
             AssertRejected(c => c.Stars.Bands = null);
+            AssertRejected(c => c.HouseHealth = 0);
+            AssertRejected(c => c.Combat = null);
+            AssertRejected(c => c.Waves = null);
+            AssertRejected(c => c.Combat.StepSeconds = 0);
+            AssertRejected(c => c.Waves.Cycle = null);
             Assert.Throws<ArgumentNullException>(() => new RunSession(TestRuns.Config(), TestYards.Line(), null));
             Assert.Throws<ArgumentNullException>(() => new RunSession(null, TestYards.Line(), new SequenceRandom()));
         }

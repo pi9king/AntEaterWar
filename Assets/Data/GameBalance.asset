@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: GameBalance
   m_EditorClassIdentifier: AntEaterWar.Game::AntEaterWar.Data.GameBalance
   Run:
-    StartingSnacks: 200
+    StartingSnacks: 100
     DrawBaseCost: 10
     DrawCostStep: 2
     Roll:
@@ -40,4 +40,252 @@ MonoBehaviour:
       - Hand: 8
         TwoStarsFrom: 14
         ThreeStarsFrom: 22
+    HouseHealth: 30
+    Combat:
+      StepSeconds: 0.02
+      StarMultipliers:
+      - 1
+      - 1.3
+      - 1.6
+      AffinityPower:
+      - 1
+      - 1
+      - 0.85
+      StrongMultiplier: 1.5
+      WeakMultiplier: 0.5
+      LineWidth: 40
+      Hands:
+      - Hand: 0
+        Damage: 6
+        Hits: 1
+        Targets: 1
+        Period: 1.5
+        Range: 250
+        LineLength: 0
+        Pierce: 0
+        SlowRatio: 0
+        SlowSeconds: 0
+        VulnerabilityRatio: 0
+        VulnerabilitySeconds: 0
+        ChainRange: 0
+        ChainDamageRatio: 0
+        ChainArmorCut: 0
+        ChainJumps: 0
+      - Hand: 1
+        Damage: 6
+        Hits: 1
+        Targets: 1
+        Period: 1.2
+        Range: 250
+        LineLength: 0
+        Pierce: 0
+        SlowRatio: 0
+        SlowSeconds: 0
+        VulnerabilityRatio: 0
+        VulnerabilitySeconds: 0
+        ChainRange: 0
+        ChainDamageRatio: 0
+        ChainArmorCut: 0
+        ChainJumps: 0
+      - Hand: 2
+        Damage: 6
+        Hits: 2
+        Targets: 1
+        Period: 1.2
+        Range: 250
+        LineLength: 0
+        Pierce: 0
+        SlowRatio: 0
+        SlowSeconds: 0
+        VulnerabilityRatio: 0
+        VulnerabilitySeconds: 0
+        ChainRange: 0
+        ChainDamageRatio: 0
+        ChainArmorCut: 0
+        ChainJumps: 0
+      - Hand: 3
+        Damage: 3
+        Hits: 3
+        Targets: 3
+        Period: 1.5
+        Range: 280
+        LineLength: 0
+        Pierce: 0
+        SlowRatio: 0
+        SlowSeconds: 0
+        VulnerabilityRatio: 0
+        VulnerabilitySeconds: 0
+        ChainRange: 0
+        ChainDamageRatio: 0
+        ChainArmorCut: 0
+        ChainJumps: 0
+      - Hand: 4
+        Damage: 12
+        Hits: 1
+        Targets: 1
+        Period: 1.2
+        Range: 300
+        LineLength: 450
+        Pierce: 3
+        SlowRatio: 0
+        SlowSeconds: 0
+        VulnerabilityRatio: 0
+        VulnerabilitySeconds: 0
+        ChainRange: 0
+        ChainDamageRatio: 0
+        ChainArmorCut: 0
+        ChainJumps: 0
+      - Hand: 5
+        Damage: 2
+        Hits: 5
+        Targets: 5
+        Period: 1.5
+        Range: 300
+        LineLength: 0
+        Pierce: 0
+        SlowRatio: 0
+        SlowSeconds: 0
+        VulnerabilityRatio: 0
+        VulnerabilitySeconds: 0
+        ChainRange: 0
+        ChainDamageRatio: 0
+        ChainArmorCut: 0
+        ChainJumps: 0
+      - Hand: 6
+        Damage: 18
+        Hits: 1
+        Targets: 1
+        Period: 1.2
+        Range: 350
+        LineLength: 700
+        Pierce: 0
+        SlowRatio: 0
+        SlowSeconds: 0
+        VulnerabilityRatio: 0
+        VulnerabilitySeconds: 0
+        ChainRange: 0
+        ChainDamageRatio: 0
+        ChainArmorCut: 0
+        ChainJumps: 0
+      - Hand: 7
+        Damage: 4
+        Hits: 0
+        Targets: 0
+        Period: 0
+        Range: 260
+        LineLength: 0
+        Pierce: 0
+        SlowRatio: 0.3
+        SlowSeconds: 0
+        VulnerabilityRatio: 0
+        VulnerabilitySeconds: 0
+        ChainRange: 0
+        ChainDamageRatio: 0
+        ChainArmorCut: 0
+        ChainJumps: 0
+      - Hand: 8
+        Damage: 100
+        Hits: 1
+        Targets: 1
+        Period: 3
+        Range: 350
+        LineLength: 0
+        Pierce: 0
+        SlowRatio: 0
+        SlowSeconds: 0
+        VulnerabilityRatio: 0.1
+        VulnerabilitySeconds: 5
+        ChainRange: 0
+        ChainDamageRatio: 0
+        ChainArmorCut: 0
+        ChainJumps: 0
+      - Hand: 9
+        Damage: 4
+        Hits: 1
+        Targets: 1
+        Period: 0.2
+        Range: 350
+        LineLength: 0
+        Pierce: 0
+        SlowRatio: 0
+        SlowSeconds: 0
+        VulnerabilityRatio: 0
+        VulnerabilitySeconds: 0
+        ChainRange: 150
+        ChainDamageRatio: 0.5
+        ChainArmorCut: 0.25
+        ChainJumps: 20
+      - Hand: 10
+        Damage: 40
+        Hits: 1
+        Targets: 1
+        Period: 1
+        Range: 400
+        LineLength: 1000
+        Pierce: 0
+        SlowRatio: 0.4
+        SlowSeconds: 2
+        VulnerabilityRatio: 0
+        VulnerabilitySeconds: 0
+        ChainRange: 0
+        ChainDamageRatio: 0
+        ChainArmorCut: 0
+        ChainJumps: 0
+      Ants:
+      - Size: 0
+        Health: 12
+        Speed: 150
+        Armor: 0
+        Snacks: 1
+        HouseDamage: 1
+        WaveScore: 1
+        HitRadius: 16
+      - Size: 1
+        Health: 36
+        Speed: 100
+        Armor: 0.1
+        Snacks: 3
+        HouseDamage: 2
+        WaveScore: 3
+        HitRadius: 22
+      - Size: 2
+        Health: 130
+        Speed: 60
+        Armor: 0.3
+        Snacks: 10
+        HouseDamage: 5
+        WaveScore: 10
+        HitRadius: 32
+    Waves:
+      ScoreBase: 20
+      ScorePerWave: 10
+      Opening:
+      - Small: 100
+        Medium: 0
+        Large: 0
+      - Small: 100
+        Medium: 0
+        Large: 0
+      - Small: 60
+        Medium: 40
+        Large: 0
+      - Small: 60
+        Medium: 40
+        Large: 0
+      Cycle:
+      - Small: 40
+        Medium: 40
+        Large: 20
+      - Small: 20
+        Medium: 60
+        Large: 20
+      - Small: 20
+        Medium: 30
+        Large: 50
+      - Small: 80
+        Medium: 20
+        Large: 0
+      HealthGrowth: 1.12
+      SpawnSeconds: 20
+      MaxAntsOnField: 80
   Yard: {fileID: 11400000, guid: 563acec3739c0d442935a22aa55474f3, type: 2}

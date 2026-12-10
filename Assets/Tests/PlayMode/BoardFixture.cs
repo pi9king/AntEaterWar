@@ -2,6 +2,7 @@ using System;
 using System.Collections;
 using System.Collections.Generic;
 using AntEaterWar.Anteaters;
+using AntEaterWar.Combat;
 using AntEaterWar.Data;
 using AntEaterWar.Dice;
 using AntEaterWar.Localization;
@@ -39,7 +40,7 @@ namespace AntEaterWar.Tests
         /// [2026-12-10 생성] 화면이 쓰는 연출 설정(메모리에만 있다)
         public PresentationSettings Settings { get; private set; }
 
-        /// [2026-12-10 생성] 시작 간식 100, 뽑기 값 10과 +2, 최대 굴림 3, 가중치 모두 1, 원 페어·플러시에 별 구간이 있는 설정
+        /// [2026-12-10 생성, 2026-12-10 변경] 시작 간식 100, 뽑기 값 10과 +2, 최대 굴림 3, 가중치 모두 1, 원 페어·플러시에 별 구간이 있는 설정. 집의 체력은 30이고 전투와 웨이브는 검증을 통과하는 최소한의 값이다
         public static RunConfig Config(int startingSnacks = 100)
         {
             return new RunConfig
@@ -61,6 +62,46 @@ namespace AntEaterWar.Tests
                         new StarBand { Hand = Hand.Flush, TwoStarsFrom = 17, ThreeStarsFrom = 20 },
                     },
                 },
+                HouseHealth = 30,
+                Combat = Combat(),
+                Waves = new WaveConfig
+                {
+                    ScoreBase = 1,
+                    ScorePerWave = 0,
+                    Opening = new WaveMix[0],
+                    Cycle = new[] { new WaveMix { Small = 100 } },
+                    HealthGrowth = 1,
+                    SpawnSeconds = 1,
+                    MaxAntsOnField = 10,
+                },
+            };
+        }
+
+        /// [2026-12-10 생성] 족보마다 공격력 1, 1번, 1마리, 주기 1초, 사거리 100, 직선 100, 연쇄 거리 100이고, 개미는 크기마다 체력 1, 속도 100, 점수 1인 전투 설정
+        private static CombatConfig Combat()
+        {
+            var hands = new List<HandStats>();
+            foreach (Hand hand in Enum.GetValues(typeof(Hand)))
+            {
+                hands.Add(new HandStats { Hand = hand, Damage = 1, Hits = 1, Targets = 1, Period = 1, Range = 100, LineLength = 100, ChainRange = 100 });
+            }
+
+            var ants = new List<AntStats>();
+            foreach (AntSize size in Enum.GetValues(typeof(AntSize)))
+            {
+                ants.Add(new AntStats { Size = size, Health = 1, Speed = 100, WaveScore = 1 });
+            }
+
+            return new CombatConfig
+            {
+                StepSeconds = 0.02,
+                StarMultipliers = new[] { 1.0, 1.0, 1.0 },
+                AffinityPower = new[] { 1.0, 1.0, 1.0 },
+                StrongMultiplier = 1,
+                WeakMultiplier = 1,
+                LineWidth = 10,
+                Hands = hands.ToArray(),
+                Ants = ants.ToArray(),
             };
         }
 

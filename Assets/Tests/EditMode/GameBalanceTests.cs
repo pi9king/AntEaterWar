@@ -1,4 +1,5 @@
 using System.Linq;
+using AntEaterWar.Combat;
 using AntEaterWar.Data;
 using AntEaterWar.Dice;
 using NUnit.Framework;
@@ -20,11 +21,32 @@ namespace AntEaterWar.Tests
             return balance;
         }
 
-        /// [2026-12-09 생성] 수치 에셋이 판의 설정 검증을 통과한다(음수가 아닌 간식·뽑기 값, 굴림 횟수, 가중치, 별 구간의 순서와 범위)
+        /// [2026-12-09 생성, 2026-12-10 변경] 수치 에셋이 판의 설정 검증을 통과한다(음수가 아닌 간식·뽑기 값, 굴림 횟수, 가중치, 별 구간의 순서와 범위, 집의 체력, 전투 수치의 범위, 웨이브 비율의 합)
         [Test]
         public void ShouldPassRunConfigValidation()
         {
             Assert.DoesNotThrow(() => Load().Run.Validate());
+        }
+
+        /// [2026-12-10 생성] 수치 에셋에 족보 11종과 개미 크기 3종의 능력치가 다 있다. 값의 범위와 비율의 합은 판의 설정 검증이 본다 (작업계획 2단계 '테스트')
+        [Test]
+        public void ShouldHaveCombatStatsForEveryHandAndAntSize()
+        {
+            var combat = Load().Run.Combat;
+            Assert.That(combat, Is.Not.Null, "전투 수치가 비었다");
+
+            foreach (Hand hand in System.Enum.GetValues(typeof(Hand)))
+            {
+                Assert.DoesNotThrow(() => combat.StatsOf(hand), hand.ToString());
+            }
+
+            foreach (AntSize size in System.Enum.GetValues(typeof(AntSize)))
+            {
+                Assert.DoesNotThrow(() => combat.AntOf(size), size.ToString());
+            }
+
+            Assert.That(combat.Hands.Length, Is.EqualTo(11));
+            Assert.That(combat.Ants.Length, Is.EqualTo(3));
         }
 
         /// [2026-12-10 생성] 수치 에셋이 길 시안 폴더의 시안 하나를 가리킨다. 어느 시안인지는 못 박지 않는다 (D-150)
