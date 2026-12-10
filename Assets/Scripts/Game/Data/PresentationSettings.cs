@@ -10,7 +10,6 @@ namespace AntEaterWar.Data
     public sealed class PresentationSettings : ScriptableObject
     {
         [SerializeField] private Language _language;
-        [SerializeField] private DieFaceStyle _faceStyle;
         [SerializeField] private float _rollDuration;
         [SerializeField] private bool _quickRoll;
         [SerializeField] private float _quickRollDuration;
@@ -26,13 +25,6 @@ namespace AntEaterWar.Data
         {
             get => _language;
             set => Set(ref _language, value);
-        }
-
-        /// [2026-12-10 생성] 주사위 면의 방식 (기획서 7절 '미정')
-        public DieFaceStyle FaceStyle
-        {
-            get => _faceStyle;
-            set => Set(ref _faceStyle, value);
         }
 
         /// [2026-12-10 생성] 보통 굴림 연출의 시간(초) (D-64)
@@ -86,7 +78,7 @@ namespace AntEaterWar.Data
             return hand >= _rareHandFrom;
         }
 
-        /// [2026-12-10 생성] 음수이거나 수가 아닌 시간, 정의되지 않은 언어·면의 방식·족보를 ArgumentException으로 거절한다
+        /// [2026-12-10 생성, 2026-12-10 변경] 음수이거나 수가 아닌 시간, 정의되지 않은 언어·족보를 ArgumentException으로 거절한다
         public void Validate()
         {
             RequireDuration(_rollDuration, nameof(RollDuration));
@@ -94,7 +86,6 @@ namespace AntEaterWar.Data
             RequireDuration(_confirmDuration, nameof(ConfirmDuration));
             RequireDuration(_rareConfirmDuration, nameof(RareConfirmDuration));
             RequireDefined(typeof(Language), _language, nameof(Language));
-            RequireDefined(typeof(DieFaceStyle), _faceStyle, nameof(FaceStyle));
             RequireDefined(typeof(Hand), _rareHandFrom, nameof(RareHandFrom));
         }
 

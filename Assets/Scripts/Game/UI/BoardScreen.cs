@@ -135,14 +135,9 @@ namespace AntEaterWar.UI
             }
         }
 
-        /// [2026-12-10 생성, 2026-12-10 변경] 연출 설정(면의 방식, 언어)을 화면에 받는다. 플레이 중에 인스펙터에서 바꿔도 바로 받는다 (작업계획 1단계 끝나는 기준 9)
+        /// [2026-12-10 생성, 2026-12-10 변경] 연출 설정(언어)을 화면에 받는다. 플레이 중에 인스펙터에서 바꿔도 바로 받는다 (작업계획 1단계 끝나는 기준 9)
         private void ApplySettings()
         {
-            foreach (var die in _dice)
-            {
-                die.SetFaceStyle(_settings.FaceStyle);
-            }
-
             _table.SetLanguage(_settings.Language);
         }
 

@@ -270,7 +270,6 @@
     --scratch-color: rgb(243, 150, 22);
     --headbutt-color: rgb(42, 118, 212);
     --mark-outline-color: rgb(40, 32, 26);
-    --pip-color: rgb(40, 32, 26);
 }
 
 /* 확정 연출(임시). 주사위와 미리보기 자리 위에 겹쳐 그리고 누름을 받지 않는다 (D-133, D-144) */
@@ -316,28 +315,6 @@
 .die--empty {
     border-color: rgba(255, 255, 255, 0.35);
     background-color: rgba(255, 255, 255, 0.08);
-}
-
-/* 방식 나(색 면): 면의 바탕을 문양의 옅은 색으로 칠하고 위쪽 가운데(어느 눈에도 점이 없는 자리)에 작은 표식을 단다. 점은 둥글고 어둡다 */
-.die--colored.die--lick {
-    background-color: rgb(250, 200, 222);
-}
-
-.die--colored.die--scratch {
-    background-color: rgb(252, 214, 160);
-}
-
-.die--colored.die--headbutt {
-    background-color: rgb(178, 208, 244);
-}
-
-.die__mark {
-    position: absolute;
-    top: 4px;
-    left: 50%;
-    width: 26px;
-    height: 26px;
-    translate: -50% 0;
 }
 
 /* 남긴 주사위: 금색 테두리로 감싸고 조금 들어 올린다 */

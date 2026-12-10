@@ -33,7 +33,7 @@ namespace AntEaterWar.Tests
             UnityEngine.Object.DestroyImmediate(_settings);
         }
 
-        /// [2026-12-10 생성] 데이터 검증기. 연출 설정 에셋이 있고 검증(시간이 0 이상, 정의된 언어·면의 방식·족보)을 통과한다
+        /// [2026-12-10 생성, 2026-12-10 변경] 데이터 검증기. 연출 설정 에셋이 있고 검증(시간이 0 이상, 정의된 언어·족보)을 통과한다
         [Test]
         public void ShouldPassValidationForPresentationAsset()
         {
@@ -42,7 +42,7 @@ namespace AntEaterWar.Tests
             Assert.DoesNotThrow(() => asset.Validate());
         }
 
-        /// [2026-12-10 생성] 음수이거나 수가 아닌 시간, 정의되지 않은 언어·면의 방식·족보를 ArgumentException으로 거절한다
+        /// [2026-12-10 생성, 2026-12-10 변경] 음수이거나 수가 아닌 시간, 정의되지 않은 언어·족보를 ArgumentException으로 거절한다
         [Test]
         public void ShouldRejectNegativeDurationsAndUndefinedValues()
         {
@@ -52,7 +52,6 @@ namespace AntEaterWar.Tests
             AssertRejected(s => s.ConfirmDuration = -1f);
             AssertRejected(s => s.RareConfirmDuration = float.PositiveInfinity);
             AssertRejected(s => s.Language = (Language)7);
-            AssertRejected(s => s.FaceStyle = (DieFaceStyle)7);
             AssertRejected(s => s.RareHandFrom = (Hand)11);
         }
 
@@ -82,7 +81,7 @@ namespace AntEaterWar.Tests
             Assert.That(_settings.IsRare(Hand.FourDice), Is.True);
         }
 
-        /// [2026-12-10 생성] 코드에서 값을 바꾸거나 인스펙터에서 값을 고치면(직렬화된 값을 적용) 바뀌었다는 알림이 난다. 플레이 중에 고친 언어·면의 방식·빠른 굴림을 화면이 바로 받는다 (작업계획 1단계 '모델이 잡은 것'의 '설정값으로 바꾸는 것')
+        /// [2026-12-10 생성, 2026-12-10 변경] 코드에서 값을 바꾸거나 인스펙터에서 값을 고치면(직렬화된 값을 적용) 바뀌었다는 알림이 난다. 플레이 중에 고친 언어·굴림 시간·빠른 굴림을 화면이 바로 받는다 (작업계획 1단계 '모델이 잡은 것'의 '설정값으로 바꾸는 것')
         [Test]
         public void ShouldRaiseChangedWhenValueIsSetInCodeOrInspector()
         {
@@ -90,7 +89,7 @@ namespace AntEaterWar.Tests
             _settings.Changed += () => changes++;
 
             _settings.Language = Language.English;
-            _settings.FaceStyle = DieFaceStyle.ColoredFace;
+            _settings.RollDuration = 2f;
             _settings.QuickRoll = true;
             Assert.That(changes, Is.EqualTo(3));
 

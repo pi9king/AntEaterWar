@@ -13,7 +13,6 @@ MonoBehaviour:
   m_Name: PresentationSettings
   m_EditorClassIdentifier: AntEaterWar.Game::AntEaterWar.Data.PresentationSettings
   _language: 0
-  _faceStyle: 0
   _rollDuration: 1.2
   _quickRoll: 0
   _quickRollDuration: 0.4

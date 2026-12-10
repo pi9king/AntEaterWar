@@ -108,7 +108,7 @@ namespace AntEaterWar.Tests
             return RunSession.Restore(Config(), state);
         }
 
-        /// [2026-12-10 생성] 판 화면을 만들어 잇고 배치가 끝나기를 기다린다. 연출 시간은 0이라 굴린 결과와 확정이 바로 보인다(연출을 보는 테스트는 시간을 따로 넣는다). 언어는 주지 않으면 한국어, 면의 방식은 가다
+        /// [2026-12-10 생성, 2026-12-10 변경] 판 화면을 만들어 잇고 배치가 끝나기를 기다린다. 연출 시간은 0이라 굴린 결과와 확정이 바로 보인다(연출을 보는 테스트는 시간을 따로 넣는다). 언어는 주지 않으면 한국어다
         public IEnumerator Create(RunSession session, int width = 1920, int height = 1080, Language language = Language.Korean)
         {
             Session = session;
@@ -116,7 +116,6 @@ namespace AntEaterWar.Tests
             Settings = ScriptableObject.CreateInstance<PresentationSettings>();
             _created.Add(Settings);
             Settings.Language = language;
-            Settings.FaceStyle = DieFaceStyle.SymbolPips;
             Settings.RollDuration = 0f;
             Settings.QuickRollDuration = 0f;
             Settings.ConfirmDuration = 0f;

@@ -11,15 +11,11 @@ namespace AntEaterWar.UI
         private static readonly CustomStyleProperty<Color> ScratchColor = new CustomStyleProperty<Color>("--scratch-color");
         private static readonly CustomStyleProperty<Color> HeadbuttColor = new CustomStyleProperty<Color>("--headbutt-color");
         private static readonly CustomStyleProperty<Color> OutlineColor = new CustomStyleProperty<Color>("--mark-outline-color");
-        private static readonly CustomStyleProperty<Color> PipColor = new CustomStyleProperty<Color>("--pip-color");
 
         private readonly Color[] _colors = { Color.magenta, Color.magenta, Color.magenta };
 
         /// [2026-12-10 생성] 표식의 테두리 색
         public Color Outline { get; private set; } = Color.black;
-
-        /// [2026-12-10 생성] 보통의 둥근 점의 색
-        public Color Pip { get; private set; } = Color.black;
 
         /// [2026-12-10 생성] 문양의 색
         public Color ColorOf(Affinity affinity)
@@ -27,7 +23,7 @@ namespace AntEaterWar.UI
             return _colors[(int)affinity];
         }
 
-        /// [2026-12-10 생성] 요소에 풀린 USS 사용자 속성에서 색을 읽는다. 없는 속성은 그대로 둔다
+        /// [2026-12-10 생성, 2026-12-10 변경] 요소에 풀린 USS 사용자 속성에서 색을 읽는다. 없는 속성은 그대로 둔다
         public void Read(ICustomStyle style)
         {
             if (style.TryGetValue(LickColor, out var lick))
@@ -48,11 +44,6 @@ namespace AntEaterWar.UI
             if (style.TryGetValue(OutlineColor, out var outline))
             {
                 Outline = outline;
-            }
-
-            if (style.TryGetValue(PipColor, out var pip))
-            {
-                Pip = pip;
             }
         }
 
