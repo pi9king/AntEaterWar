@@ -34,5 +34,8 @@ namespace AntEaterWar.Run
 
         /// [2026-12-09 생성] 난수의 상태
         public RandomState Random;
+
+        /// [2026-12-10 생성] 자리마다 놓인 개미핥기. 길 시안의 자리 순서이고 빈 자리는 빈 개미핥기(ID 없음)다
+        public Anteater[] Spots;
     }
 }

@@ -27,7 +27,7 @@ namespace AntEaterWar.Tests
         [Test]
         public void ShouldStartRunWithStartingSnacksAndNoRoll()
         {
-            var session = new RunSession(TestRuns.Config(), new SequenceRandom());
+            var session = new RunSession(TestRuns.Config(), TestYards.Line(), new SequenceRandom());
 
             Assert.That(session.Snacks, Is.EqualTo(100));
             Assert.That(session.DrawCount, Is.Zero);
@@ -47,7 +47,7 @@ namespace AntEaterWar.Tests
         [Test]
         public void ShouldPayDrawCostAndCountDrawOnFirstRollOnly()
         {
-            var session = new RunSession(TestRuns.Config(), Random(TestFaces.Draws("66512", "LLLSH"), TestFaces.Draws("3", "L")));
+            var session = new RunSession(TestRuns.Config(), TestYards.Line(), Random(TestFaces.Draws("66512", "LLLSH"), TestFaces.Draws("3", "L")));
 
             session.Roll();
             Assert.That(session.Snacks, Is.EqualTo(93));
@@ -68,7 +68,7 @@ namespace AntEaterWar.Tests
         public void ShouldRaiseDrawCostByStepEachDraw()
         {
             var draws = TestFaces.Draws("12356", "LLLSH");
-            var session = new RunSession(TestRuns.Config(), Random(draws, draws, draws));
+            var session = new RunSession(TestRuns.Config(), TestYards.Line(), Random(draws, draws, draws));
 
             for (var i = 0; i < 3; i++)
             {
@@ -87,7 +87,7 @@ namespace AntEaterWar.Tests
         public void ShouldRollOnlyWhenSnacksCoverDrawCost(int startingSnacks, bool canRoll)
         {
             var random = new SequenceRandom(TestFaces.Draws("12356", "LLLSH"));
-            var session = new RunSession(TestRuns.Config(startingSnacks), random);
+            var session = new RunSession(TestRuns.Config(startingSnacks), TestYards.Line(), random);
 
             Assert.That(session.CanRoll, Is.EqualTo(canRoll));
             if (canRoll)
@@ -108,7 +108,7 @@ namespace AntEaterWar.Tests
         public void ShouldNotRollBeyondMaxRolls()
         {
             var draws = TestFaces.Draws("12356", "LLLSH");
-            var session = new RunSession(TestRuns.Config(), Random(draws, draws, draws));
+            var session = new RunSession(TestRuns.Config(), TestYards.Line(), Random(draws, draws, draws));
 
             session.Roll();
             session.Roll();
@@ -124,7 +124,7 @@ namespace AntEaterWar.Tests
         [Test]
         public void ShouldNotRerollWhenAllDiceAreHeld()
         {
-            var session = new RunSession(TestRuns.Config(), Random(TestFaces.Draws("12356", "LLLSH")));
+            var session = new RunSession(TestRuns.Config(), TestYards.Line(), Random(TestFaces.Draws("12356", "LLLSH")));
             session.Roll();
 
             HoldAll(session, 0, 1, 2, 3, 4);
@@ -139,7 +139,7 @@ namespace AntEaterWar.Tests
         [Test]
         public void ShouldKeepHeldDiceAndMarksWhenRerolling()
         {
-            var session = new RunSession(TestRuns.Config(), Random(TestFaces.Draws("66512", "LLLSH"), TestFaces.Draws("234", "LLH")));
+            var session = new RunSession(TestRuns.Config(), TestYards.Line(), Random(TestFaces.Draws("66512", "LLLSH"), TestFaces.Draws("234", "LLH")));
             session.Roll();
             HoldAll(session, 0, 1);
 
@@ -155,7 +155,7 @@ namespace AntEaterWar.Tests
         public void ShouldChangeHoldOnlyAfterRollingWhileRollsRemain()
         {
             var draws = TestFaces.Draws("12356", "LLLSH");
-            var session = new RunSession(TestRuns.Config(), Random(draws, draws, draws));
+            var session = new RunSession(TestRuns.Config(), TestYards.Line(), Random(draws, draws, draws));
 
             Assert.Throws<InvalidOperationException>(() => session.SetHeld(0, true));
             session.Roll();
@@ -174,7 +174,7 @@ namespace AntEaterWar.Tests
         [Test]
         public void ShouldDecidePreviewOnEveryRoll()
         {
-            var session = new RunSession(TestRuns.Config(), Random(TestFaces.Draws("66512", "LLSSH", 0), TestFaces.Draws("1", "H", 1)));
+            var session = new RunSession(TestRuns.Config(), TestYards.Line(), Random(TestFaces.Draws("66512", "LLSSH", 0), TestFaces.Draws("1", "H", 1)));
 
             session.Roll();
             var first = session.Preview.Value;
@@ -196,7 +196,7 @@ namespace AntEaterWar.Tests
         [Test]
         public void ShouldPutConfirmedAnteaterOnBenchAndResetDraw()
         {
-            var session = new RunSession(TestRuns.Config(), Random(TestFaces.Draws("66512", "LLSSH", 0)));
+            var session = new RunSession(TestRuns.Config(), TestYards.Line(), Random(TestFaces.Draws("66512", "LLSSH", 0)));
             session.Roll();
             HoldAll(session, 1, 3);
 
@@ -220,7 +220,7 @@ namespace AntEaterWar.Tests
         [Test]
         public void ShouldNotConfirmBeforeRolling()
         {
-            var session = new RunSession(TestRuns.Config(), new SequenceRandom());
+            var session = new RunSession(TestRuns.Config(), TestYards.Line(), new SequenceRandom());
 
             Assert.That(session.CanConfirm, Is.False);
             Assert.Throws<InvalidOperationException>(() => session.Confirm());
@@ -231,7 +231,7 @@ namespace AntEaterWar.Tests
         [Test]
         public void ShouldRaiseRolledWithRolledDiceAfterStateIsUpdated()
         {
-            var session = new RunSession(TestRuns.Config(), Random(TestFaces.Draws("66512", "LLLSH"), TestFaces.Draws("23", "LL")));
+            var session = new RunSession(TestRuns.Config(), TestYards.Line(), Random(TestFaces.Draws("66512", "LLLSH"), TestFaces.Draws("23", "LL")));
             var rolled = new List<bool[]>();
             var seen = new List<(int Snacks, int RollCount, Hand Hand)>();
             session.Rolled += dice =>
@@ -256,7 +256,7 @@ namespace AntEaterWar.Tests
         [Test]
         public void ShouldRaiseConfirmedAfterBenchIsUpdated()
         {
-            var session = new RunSession(TestRuns.Config(), Random(TestFaces.Draws("66512", "LLLSH")));
+            var session = new RunSession(TestRuns.Config(), TestYards.Line(), Random(TestFaces.Draws("66512", "LLLSH")));
             var outcomes = new List<DrawOutcome>();
             var benchCounts = new List<int>();
             var hasRolled = new List<bool>();
@@ -279,7 +279,7 @@ namespace AntEaterWar.Tests
         [Test]
         public void ShouldRaiseChangedOnRollHoldAndConfirm()
         {
-            var session = new RunSession(TestRuns.Config(), Random(TestFaces.Draws("66512", "LLLSH")));
+            var session = new RunSession(TestRuns.Config(), TestYards.Line(), Random(TestFaces.Draws("66512", "LLLSH")));
             var changes = 0;
             session.Changed += () => changes++;
 
@@ -293,10 +293,14 @@ namespace AntEaterWar.Tests
             Assert.That(changes, Is.EqualTo(3));
         }
 
-        /// [2026-12-09 생성] 음수인 간식·뽑기 값, 빠진 굴림·별 설정, 잘못된 하위 설정, 빠진 난수는 판을 시작하지 않는다
+        /// [2026-12-09 생성, 2026-12-10 변경] 음수인 간식·뽑기 값, 빠진 굴림·별 설정, 잘못된 하위 설정, 빠진 난수, 빠지거나 잘못된 길 시안은 판을 시작하지 않는다
         [Test]
         public void ShouldRejectInvalidConfigOrRandom()
         {
+            var badYard = TestYards.Line();
+            badYard.PathWidth = 0;
+            Assert.Throws<ArgumentNullException>(() => new RunSession(TestRuns.Config(), null, new SequenceRandom()));
+            Assert.Throws<ArgumentException>(() => new RunSession(TestRuns.Config(), badYard, new SequenceRandom()));
             AssertRejected(c => c.StartingSnacks = -1);
             AssertRejected(c => c.DrawBaseCost = -1);
             AssertRejected(c => c.DrawCostStep = -1);
@@ -304,8 +308,8 @@ namespace AntEaterWar.Tests
             AssertRejected(c => c.Stars = null);
             AssertRejected(c => c.Roll.MaxRolls = 0);
             AssertRejected(c => c.Stars.Bands = null);
-            Assert.Throws<ArgumentNullException>(() => new RunSession(TestRuns.Config(), null));
-            Assert.Throws<ArgumentNullException>(() => new RunSession(null, new SequenceRandom()));
+            Assert.Throws<ArgumentNullException>(() => new RunSession(TestRuns.Config(), TestYards.Line(), null));
+            Assert.Throws<ArgumentNullException>(() => new RunSession(null, TestYards.Line(), new SequenceRandom()));
         }
 
         /// [2026-12-09 생성] 판을 시작한 뒤 설정이 잘못되면(플레이 중에 인스펙터에서 고친 경우) 굴림을 거절하고 간식, 뽑은 횟수, 굴린 횟수, 면, 난수를 건드리지 않는다. 처음 굴릴 때와 다시 굴릴 때 모두 그렇다 (작업계획 1단계 '모델이 잡은 것'의 '수치 에셋과 판', 개발규칙 5절 '오류')
@@ -323,7 +327,7 @@ namespace AntEaterWar.Tests
             {
                 var config = TestRuns.Config();
                 var random = Random(TestFaces.Draws("66512", "LLLSH"));
-                var session = new RunSession(config, random);
+                var session = new RunSession(config, TestYards.Line(), random);
                 if (rolledBefore)
                 {
                     session.Roll();
@@ -350,7 +354,7 @@ namespace AntEaterWar.Tests
             var config = TestRuns.Config();
             breakConfig(config);
             Assert.Throws<ArgumentException>(() => config.Validate());
-            Assert.Throws<ArgumentException>(() => new RunSession(config, new SequenceRandom()));
+            Assert.Throws<ArgumentException>(() => new RunSession(config, TestYards.Line(), new SequenceRandom()));
         }
     }
 }

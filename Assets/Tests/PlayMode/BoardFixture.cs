@@ -7,6 +7,7 @@ using AntEaterWar.Dice;
 using AntEaterWar.Localization;
 using AntEaterWar.Run;
 using AntEaterWar.UI;
+using AntEaterWar.Yard;
 using NUnit.Framework;
 using UnityEngine;
 using UnityEngine.UIElements;
@@ -63,10 +64,24 @@ namespace AntEaterWar.Tests
             };
         }
 
-        /// [2026-12-10 생성] 씨앗으로 시작한 새 판
+        /// [2026-12-10 생성] 가로로 곧은 길 (100, 540) → (1820, 540)과 그 위쪽의 열린 자리 하나
+        public static YardConfig Yard()
+        {
+            return new YardConfig
+            {
+                Id = "yard_test_line",
+                Corners = new[] { new BoardPoint(100, 540), new BoardPoint(1820, 540) },
+                CornerRadius = 0,
+                PathWidth = 110,
+                SpotDiameter = 140,
+                Spots = new[] { new YardSpot { Position = new BoardPoint(960, 300), OpenAtStart = true } },
+            };
+        }
+
+        /// [2026-12-10 생성, 2026-12-10 변경] 씨앗으로 시작한 새 판
         public static RunSession NewSession(ulong seed = 1, int startingSnacks = 100)
         {
-            return new RunSession(Config(startingSnacks), new Pcg32Random(seed));
+            return new RunSession(Config(startingSnacks), Yard(), new Pcg32Random(seed));
         }
 
         /// [2026-12-10 생성, 2026-12-10 변경] 면을 굴린 상태(주지 않으면 한 번 굴림)로 이어 가는 판. 간식 90, 뽑은 횟수 1이다. 눈은 "12345", 문양은 L·S·H 글자로 쓰고, 계열은 가장 많은 문양이어야 한다. 대기석은 주지 않으면 비어 있다
@@ -83,6 +98,7 @@ namespace AntEaterWar.Tests
                 Affinity = affinity,
                 Bench = bench,
                 Random = new Pcg32Random(1).State,
+                Spots = new Anteater[Yard().Spots.Length],
             };
             for (var i = 0; i < HandRules.DiceCount; i++)
             {
@@ -90,7 +106,7 @@ namespace AntEaterWar.Tests
                 state.FaceAffinities[i] = affinities[i] == 'L' ? Affinity.Lick : affinities[i] == 'S' ? Affinity.Scratch : Affinity.Headbutt;
             }
 
-            return RunSession.Restore(Config(), state);
+            return RunSession.Restore(Config(), Yard(), state);
         }
 
         /// [2026-12-10 생성] 굴리기 전이고 대기석에 칸이 있는 판
@@ -104,8 +120,9 @@ namespace AntEaterWar.Tests
                 Held = new bool[HandRules.DiceCount],
                 Bench = bench,
                 Random = new Pcg32Random(1).State,
+                Spots = new Anteater[Yard().Spots.Length],
             };
-            return RunSession.Restore(Config(), state);
+            return RunSession.Restore(Config(), Yard(), state);
         }
 
         /// [2026-12-10 생성, 2026-12-10 변경] 판 화면을 만들어 잇고 배치가 끝나기를 기다린다. 연출 시간은 0이라 굴린 결과와 확정이 바로 보인다(연출을 보는 테스트는 시간을 따로 넣는다). 언어는 주지 않으면 한국어다

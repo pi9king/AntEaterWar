@@ -2,10 +2,11 @@ using System;
 using System.Collections.Generic;
 using AntEaterWar.Anteaters;
 using AntEaterWar.Dice;
+using AntEaterWar.Yard;
 
 namespace AntEaterWar.Run
 {
-    /// [2026-12-09 생성] 판 하나의 뽑기 진행. 간식, 뽑기 값, 굴림, 남기기, 확정, 대기석을 맡는다. 결과를 먼저 정하고 이벤트를 낸다 (기획서 3절 '뽑기 한 번의 순서', 개발규칙 6절 '저장 시점')
+    /// [2026-12-09 생성, 2026-12-10 변경] 판 하나. 간식, 뽑기 값, 굴림, 남기기, 확정, 대기석, 길가의 자리와 배치를 맡는다. 결과를 먼저 정하고 이벤트를 낸다 (기획서 3절 '뽑기 한 번의 순서', D-30, D-32, 개발규칙 6절 '저장 시점')
     public sealed class RunSession
     {
         private readonly RunConfig _config;
@@ -15,27 +16,31 @@ namespace AntEaterWar.Run
         private readonly IReadOnlyList<DieFace> _facesView;
         private readonly IReadOnlyList<bool> _heldView;
 
-        /// [2026-12-09 생성] 판을 시작한다. 간식은 시작 간식, 뽑은 횟수 0, 굴리지 않은 상태다(D-109). 설정이 잘못되면 거절한다
-        public RunSession(RunConfig config, IRandom random)
+        /// [2026-12-09 생성, 2026-12-10 변경] 판을 시작한다. 간식은 시작 간식, 뽑은 횟수 0, 굴리지 않은 상태이고(D-109), 길가의 자리는 모두 비었다. 설정이나 길 시안이 잘못되면 거절한다
+        public RunSession(RunConfig config, YardConfig yard, IRandom random)
         {
             _config = config ?? throw new ArgumentNullException(nameof(config));
+            Yard = yard ?? throw new ArgumentNullException(nameof(yard));
             _random = random ?? throw new ArgumentNullException(nameof(random));
             config.Validate();
+            yard.Validate();
+            Path = new YardPath(yard.Corners, yard.CornerRadius);
+            Placement = new Placement(yard.Spots);
             _facesView = Array.AsReadOnly(_faces);
             _heldView = Array.AsReadOnly(_held);
             Snacks = config.StartingSnacks;
             Bench = new Bench();
         }
 
-        /// [2026-12-09 생성] 꺼내 둔 상태 묶음으로 판을 이어 간다. 난수는 묶음의 상태에서 이어 가는 PCG32다. 깨진 묶음은 대체값으로 메우지 않고 거절한다
-        public static RunSession Restore(RunConfig config, RunState state)
+        /// [2026-12-09 생성, 2026-12-10 변경] 꺼내 둔 상태 묶음으로 판을 이어 간다. 난수는 묶음의 상태에서 이어 가는 PCG32다. 깨진 묶음은 대체값으로 메우지 않고 거절한다
+        public static RunSession Restore(RunConfig config, YardConfig yard, RunState state)
         {
             if (state == null)
             {
                 throw new ArgumentNullException(nameof(state));
             }
 
-            var session = new RunSession(config, new Pcg32Random(state.Random));
+            var session = new RunSession(config, yard, new Pcg32Random(state.Random));
             session.Load(state);
             return session;
         }
@@ -79,6 +84,15 @@ namespace AntEaterWar.Run
         /// [2026-12-09 생성] 대기석
         public Bench Bench { get; private set; }
 
+        /// [2026-12-10 생성] 이 판의 길 시안
+        public YardConfig Yard { get; }
+
+        /// [2026-12-10 생성] 길 시안으로 만든 길
+        public YardPath Path { get; }
+
+        /// [2026-12-10 생성] 길가의 자리에 놓인 개미핥기
+        public Placement Placement { get; }
+
         /// [2026-12-09 생성] 지금 굴릴 수 있는지. 굴림이 남았고, 처음이면 간식이 뽑기 값 이상이고, 다시 굴릴 때는 남기지 않은 주사위가 있어야 한다
         public bool CanRoll
         {
@@ -118,6 +132,7 @@ namespace AntEaterWar.Run
                 Affinity = Preview?.Affinity ?? default,
                 Bench = new BenchSlot[Bench.Slots.Count],
                 Random = pcg.State,
+                Spots = new Anteater[Placement.Count],
             };
             for (var i = 0; i < HandRules.DiceCount; i++)
             {
@@ -128,6 +143,11 @@ namespace AntEaterWar.Run
             for (var i = 0; i < state.Bench.Length; i++)
             {
                 state.Bench[i] = Bench.Slots[i];
+            }
+
+            for (var i = 0; i < state.Spots.Length; i++)
+            {
+                state.Spots[i] = Placement.Occupants[i];
             }
 
             return state;
@@ -204,6 +224,29 @@ namespace AntEaterWar.Run
             return outcome;
         }
 
+        /// [2026-12-10 생성] 대기석에서 한 마리를 꺼내 열린 자리에 놓는다. 개미핥기가 있던 자리면 있던 개미핥기는 대기석으로 내려간다. 잠긴 자리와 대기석에 없는 개미핥기는 InvalidOperationException으로 거절한다 (D-32, 작업계획 2단계 '모델이 잡은 것'의 '끌어 놓기')
+        public void PlaceFromBench(Anteater anteater, int spot)
+        {
+            Placement.PlaceFromBench(Bench, anteater, spot);
+            Changed?.Invoke();
+        }
+
+        /// [2026-12-10 생성] 자리의 개미핥기를 다른 열린 자리로 옮긴다. 개미핥기가 있는 자리면 둘이 자리를 바꾼다. 같은 자리면 아무 일도 없다. 빈 자리에서 옮기거나 잠긴 자리로 옮기면 InvalidOperationException으로 거절한다 (D-32)
+        public void MoveSpot(int from, int to)
+        {
+            if (Placement.Move(from, to))
+            {
+                Changed?.Invoke();
+            }
+        }
+
+        /// [2026-12-10 생성] 자리의 개미핥기를 대기석으로 내린다. 같은 족보·계열·별 등급의 칸에 다시 쌓인다. 빈 자리는 InvalidOperationException으로 거절한다 (D-31, 작업계획 2단계 '모델이 잡은 것'의 '대기석으로 내리기')
+        public void ReturnToBench(int spot)
+        {
+            Placement.ReturnToBench(Bench, spot);
+            Changed?.Invoke();
+        }
+
         /// [2026-12-09 생성] 지금 면과 정해진 계열로 미리보기(족보, 개미핥기 ID, 계열, 별)를 정한다
         private void UpdatePreview(Affinity affinity)
         {
@@ -260,6 +303,7 @@ namespace AntEaterWar.Run
                 throw new ArgumentException("굴리기 전인데 정해진 계열이 남아 있다", nameof(state));
             }
 
+            Placement.Load(state.Spots);
             Bench = new Bench(state.Bench);
             Snacks = state.Snacks;
             DrawCount = state.DrawCount;

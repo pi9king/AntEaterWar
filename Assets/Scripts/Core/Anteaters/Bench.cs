@@ -57,6 +57,27 @@ namespace AntEaterWar.Anteaters
             _slots[index] = slot;
         }
 
+        /// [2026-12-10 생성] 개미핥기 한 마리를 꺼낸다. 칸의 수량을 하나 줄이고, 마지막 한 마리면 칸을 없앤다. 대기석에 없으면 InvalidOperationException, 잘못된 개미핥기면 Add와 같은 예외로 거절한다 (작업계획 2단계 '구조')
+        public void Take(string anteaterId, Affinity affinity, int stars)
+        {
+            var taken = Checked(anteaterId, affinity, stars, 1);
+            var index = FindPlace(taken, out var exists);
+            if (!exists)
+            {
+                throw new InvalidOperationException($"대기석에 없는 개미핥기다: {anteaterId}/{affinity}/{stars}");
+            }
+
+            var slot = _slots[index];
+            if (slot.Count == 1)
+            {
+                _slots.RemoveAt(index);
+                return;
+            }
+
+            slot.Count--;
+            _slots[index] = slot;
+        }
+
         /// [2026-12-09 생성, 2026-12-10 변경] 칸의 값을 검사해 칸을 만든다. 모르는 ID, 정의되지 않은 계열, 0~3 밖의 별(개미핥기의 검사), 1보다 작은 수량은 거절한다
         private static BenchSlot Checked(string anteaterId, Affinity affinity, int stars, int count)
         {

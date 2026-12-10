@@ -170,5 +170,37 @@ namespace AntEaterWar.Tests
             Assert.Throws<ArgumentOutOfRangeException>(() => bench.Add("basic_one_pair", Affinity.Lick, -1));
             Assert.That(bench.Slots, Is.Empty);
         }
+
+        /// [2026-12-10 생성] 대기석에서 한 마리를 꺼내면 그 칸의 수량이 하나 줄고, 마지막 한 마리를 꺼내면 칸이 없어진다. 다른 칸의 순서는 그대로다 (작업계획 2단계 '구조')
+        [Test]
+        public void ShouldTakeOneAnteaterAndDropEmptySlot()
+        {
+            var bench = new Bench();
+            bench.Add("basic_no_hand", Affinity.Lick, 0);
+            bench.Add("basic_one_pair", Affinity.Lick, 2);
+            bench.Add("basic_one_pair", Affinity.Lick, 2);
+            bench.Add("basic_flush", Affinity.Scratch, 1);
+
+            bench.Take("basic_one_pair", Affinity.Lick, 2);
+            Assert.That(bench.Slots.Select(s => $"{s.AnteaterId}/{s.Count}"), Is.EqualTo(new[] { "basic_no_hand/1", "basic_one_pair/1", "basic_flush/1" }));
+
+            bench.Take("basic_one_pair", Affinity.Lick, 2);
+            Assert.That(bench.Slots.Select(s => $"{s.AnteaterId}/{s.Count}"), Is.EqualTo(new[] { "basic_no_hand/1", "basic_flush/1" }));
+        }
+
+        /// [2026-12-10 생성] 대기석에 없는 개미핥기(계열이나 별이 다른 것 포함)를 꺼내면 거절하고, 잘못된 개미핥기도 거절한다. 거절하면 대기석은 그대로다
+        [Test]
+        public void ShouldRejectTakingAnteaterNotOnBench()
+        {
+            var bench = new Bench();
+            bench.Add("basic_one_pair", Affinity.Lick, 2);
+
+            Assert.Throws<InvalidOperationException>(() => bench.Take("basic_one_pair", Affinity.Scratch, 2));
+            Assert.Throws<InvalidOperationException>(() => bench.Take("basic_one_pair", Affinity.Lick, 3));
+            Assert.Throws<InvalidOperationException>(() => bench.Take("basic_triple", Affinity.Lick, 2));
+            Assert.Throws<ArgumentException>(() => bench.Take("basic_yacht", Affinity.Lick, 2));
+            Assert.Throws<ArgumentOutOfRangeException>(() => bench.Take("basic_one_pair", (Affinity)3, 2));
+            Assert.That(bench.Slots.Single().Count, Is.EqualTo(1));
+        }
     }
 }
