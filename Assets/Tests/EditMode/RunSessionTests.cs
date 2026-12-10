@@ -10,26 +10,6 @@ namespace AntEaterWar.Tests
     /// [2026-12-09 생성] 뽑기 진행. 처음 굴릴 때 값을 냄, 간식이 모자라면 못 굴림, 남긴 주사위는 그대로, 최대 굴림 횟수, 굴린 뒤에만 확정, 확정하면 대기석에 들어가고 굴리기 전으로 돌아감, 뽑기 값이 뽑을 때마다 오름 (기획서 3절 '뽑기 한 번의 순서', D-102, D-109, D-142). 수치는 테스트가 주입한 값이다
     public sealed class RunSessionTests
     {
-        private static RunConfig Config(int startingSnacks = 100)
-        {
-            return new RunConfig
-            {
-                StartingSnacks = startingSnacks,
-                DrawBaseCost = 7,
-                DrawCostStep = 3,
-                Roll = new RollConfig
-                {
-                    MaxRolls = 3,
-                    PipWeights = new[] { 1, 1, 1, 1, 1, 1 },
-                    AffinityWeights = new[] { 1, 1, 1 },
-                },
-                Stars = new StarConfig
-                {
-                    Bands = new[] { new StarBand { Hand = Hand.OnePair, TwoStarsFrom = 17, ThreeStarsFrom = 20 } },
-                },
-            };
-        }
-
         private static SequenceRandom Random(params int[][] rolls)
         {
             return new SequenceRandom(rolls.SelectMany(r => r).ToArray());
@@ -47,7 +27,7 @@ namespace AntEaterWar.Tests
         [Test]
         public void ShouldStartRunWithStartingSnacksAndNoRoll()
         {
-            var session = new RunSession(Config(), new SequenceRandom());
+            var session = new RunSession(TestRuns.Config(), new SequenceRandom());
 
             Assert.That(session.Snacks, Is.EqualTo(100));
             Assert.That(session.DrawCount, Is.Zero);
@@ -67,7 +47,7 @@ namespace AntEaterWar.Tests
         [Test]
         public void ShouldPayDrawCostAndCountDrawOnFirstRollOnly()
         {
-            var session = new RunSession(Config(), Random(TestFaces.Draws("66512", "LLLSH"), TestFaces.Draws("3", "L")));
+            var session = new RunSession(TestRuns.Config(), Random(TestFaces.Draws("66512", "LLLSH"), TestFaces.Draws("3", "L")));
 
             session.Roll();
             Assert.That(session.Snacks, Is.EqualTo(93));
@@ -88,7 +68,7 @@ namespace AntEaterWar.Tests
         public void ShouldRaiseDrawCostByStepEachDraw()
         {
             var draws = TestFaces.Draws("12356", "LLLSH");
-            var session = new RunSession(Config(), Random(draws, draws, draws));
+            var session = new RunSession(TestRuns.Config(), Random(draws, draws, draws));
 
             for (var i = 0; i < 3; i++)
             {
@@ -107,7 +87,7 @@ namespace AntEaterWar.Tests
         public void ShouldRollOnlyWhenSnacksCoverDrawCost(int startingSnacks, bool canRoll)
         {
             var random = new SequenceRandom(TestFaces.Draws("12356", "LLLSH"));
-            var session = new RunSession(Config(startingSnacks), random);
+            var session = new RunSession(TestRuns.Config(startingSnacks), random);
 
             Assert.That(session.CanRoll, Is.EqualTo(canRoll));
             if (canRoll)
@@ -128,7 +108,7 @@ namespace AntEaterWar.Tests
         public void ShouldNotRollBeyondMaxRolls()
         {
             var draws = TestFaces.Draws("12356", "LLLSH");
-            var session = new RunSession(Config(), Random(draws, draws, draws));
+            var session = new RunSession(TestRuns.Config(), Random(draws, draws, draws));
 
             session.Roll();
             session.Roll();
@@ -144,7 +124,7 @@ namespace AntEaterWar.Tests
         [Test]
         public void ShouldNotRerollWhenAllDiceAreHeld()
         {
-            var session = new RunSession(Config(), Random(TestFaces.Draws("12356", "LLLSH")));
+            var session = new RunSession(TestRuns.Config(), Random(TestFaces.Draws("12356", "LLLSH")));
             session.Roll();
 
             HoldAll(session, 0, 1, 2, 3, 4);
@@ -159,7 +139,7 @@ namespace AntEaterWar.Tests
         [Test]
         public void ShouldKeepHeldDiceAndMarksWhenRerolling()
         {
-            var session = new RunSession(Config(), Random(TestFaces.Draws("66512", "LLLSH"), TestFaces.Draws("234", "LLH")));
+            var session = new RunSession(TestRuns.Config(), Random(TestFaces.Draws("66512", "LLLSH"), TestFaces.Draws("234", "LLH")));
             session.Roll();
             HoldAll(session, 0, 1);
 
@@ -175,7 +155,7 @@ namespace AntEaterWar.Tests
         public void ShouldChangeHoldOnlyAfterRollingWhileRollsRemain()
         {
             var draws = TestFaces.Draws("12356", "LLLSH");
-            var session = new RunSession(Config(), Random(draws, draws, draws));
+            var session = new RunSession(TestRuns.Config(), Random(draws, draws, draws));
 
             Assert.Throws<InvalidOperationException>(() => session.SetHeld(0, true));
             session.Roll();
@@ -194,7 +174,7 @@ namespace AntEaterWar.Tests
         [Test]
         public void ShouldDecidePreviewOnEveryRoll()
         {
-            var session = new RunSession(Config(), Random(TestFaces.Draws("66512", "LLSSH", 0), TestFaces.Draws("1", "H", 1)));
+            var session = new RunSession(TestRuns.Config(), Random(TestFaces.Draws("66512", "LLSSH", 0), TestFaces.Draws("1", "H", 1)));
 
             session.Roll();
             var first = session.Preview.Value;
@@ -216,7 +196,7 @@ namespace AntEaterWar.Tests
         [Test]
         public void ShouldPutConfirmedAnteaterOnBenchAndResetDraw()
         {
-            var session = new RunSession(Config(), Random(TestFaces.Draws("66512", "LLSSH", 0)));
+            var session = new RunSession(TestRuns.Config(), Random(TestFaces.Draws("66512", "LLSSH", 0)));
             session.Roll();
             HoldAll(session, 1, 3);
 
@@ -240,7 +220,7 @@ namespace AntEaterWar.Tests
         [Test]
         public void ShouldNotConfirmBeforeRolling()
         {
-            var session = new RunSession(Config(), new SequenceRandom());
+            var session = new RunSession(TestRuns.Config(), new SequenceRandom());
 
             Assert.That(session.CanConfirm, Is.False);
             Assert.Throws<InvalidOperationException>(() => session.Confirm());
@@ -251,7 +231,7 @@ namespace AntEaterWar.Tests
         [Test]
         public void ShouldRaiseRolledWithRolledDiceAfterStateIsUpdated()
         {
-            var session = new RunSession(Config(), Random(TestFaces.Draws("66512", "LLLSH"), TestFaces.Draws("23", "LL")));
+            var session = new RunSession(TestRuns.Config(), Random(TestFaces.Draws("66512", "LLLSH"), TestFaces.Draws("23", "LL")));
             var rolled = new List<bool[]>();
             var seen = new List<(int Snacks, int RollCount, Hand Hand)>();
             session.Rolled += dice =>
@@ -276,7 +256,7 @@ namespace AntEaterWar.Tests
         [Test]
         public void ShouldRaiseConfirmedAfterBenchIsUpdated()
         {
-            var session = new RunSession(Config(), Random(TestFaces.Draws("66512", "LLLSH")));
+            var session = new RunSession(TestRuns.Config(), Random(TestFaces.Draws("66512", "LLLSH")));
             var outcomes = new List<DrawOutcome>();
             var benchCounts = new List<int>();
             var hasRolled = new List<bool>();
@@ -299,7 +279,7 @@ namespace AntEaterWar.Tests
         [Test]
         public void ShouldRaiseChangedOnRollHoldAndConfirm()
         {
-            var session = new RunSession(Config(), Random(TestFaces.Draws("66512", "LLLSH")));
+            var session = new RunSession(TestRuns.Config(), Random(TestFaces.Draws("66512", "LLLSH")));
             var changes = 0;
             session.Changed += () => changes++;
 
@@ -324,7 +304,7 @@ namespace AntEaterWar.Tests
             AssertRejected(c => c.Stars = null);
             AssertRejected(c => c.Roll.MaxRolls = 0);
             AssertRejected(c => c.Stars.Bands = null);
-            Assert.Throws<ArgumentNullException>(() => new RunSession(Config(), null));
+            Assert.Throws<ArgumentNullException>(() => new RunSession(TestRuns.Config(), null));
             Assert.Throws<ArgumentNullException>(() => new RunSession(null, new SequenceRandom()));
         }
 
@@ -341,7 +321,7 @@ namespace AntEaterWar.Tests
                          c => c.DrawBaseCost = -1,
                      })
             {
-                var config = Config();
+                var config = TestRuns.Config();
                 var random = Random(TestFaces.Draws("66512", "LLLSH"));
                 var session = new RunSession(config, random);
                 if (rolledBefore)
@@ -367,7 +347,7 @@ namespace AntEaterWar.Tests
 
         private static void AssertRejected(Action<RunConfig> breakConfig)
         {
-            var config = Config();
+            var config = TestRuns.Config();
             breakConfig(config);
             Assert.Throws<ArgumentException>(() => config.Validate());
             Assert.Throws<ArgumentException>(() => new RunSession(config, new SequenceRandom()));

@@ -10,26 +10,6 @@ namespace AntEaterWar.Tests
     /// [2026-12-09 생성] 판의 상태 묶음. 묶음을 옮겨 이어 굴리면 같은 결과가 나온다 (작업계획 1단계 '판의 상태', 기획서 D-43, D-131)
     public sealed class RunStateTests
     {
-        private static RunConfig Config()
-        {
-            return new RunConfig
-            {
-                StartingSnacks = 100,
-                DrawBaseCost = 7,
-                DrawCostStep = 3,
-                Roll = new RollConfig
-                {
-                    MaxRolls = 3,
-                    PipWeights = new[] { 1, 1, 1, 1, 1, 1 },
-                    AffinityWeights = new[] { 1, 1, 1 },
-                },
-                Stars = new StarConfig
-                {
-                    Bands = new[] { new StarBand { Hand = Hand.OnePair, TwoStarsFrom = 17, ThreeStarsFrom = 20 } },
-                },
-            };
-        }
-
         private static string Describe(RunSession session)
         {
             var faces = string.Join(",", session.Faces.Select(f => $"{f.Pips}{f.Affinity}"));
@@ -43,7 +23,7 @@ namespace AntEaterWar.Tests
 
         private static RunSession MidDrawSession()
         {
-            var session = new RunSession(Config(), new Pcg32Random(2026, 12));
+            var session = new RunSession(TestRuns.Config(), new Pcg32Random(2026, 12));
             session.Roll();
             session.SetHeld(0, true);
             session.SetHeld(3, true);
@@ -59,7 +39,7 @@ namespace AntEaterWar.Tests
         public void ShouldContinueWithSameResultsAfterMovingStateMidDraw()
         {
             var original = MidDrawSession();
-            var moved = RunSession.Restore(Config(), original.Capture());
+            var moved = RunSession.Restore(TestRuns.Config(), original.Capture());
             Assert.That(Describe(moved), Is.EqualTo(Describe(original)));
 
             foreach (var session in new[] { original, moved })
@@ -80,8 +60,8 @@ namespace AntEaterWar.Tests
         [Test]
         public void ShouldRestoreStateBeforeFirstRoll()
         {
-            var original = new RunSession(Config(), new Pcg32Random(5));
-            var moved = RunSession.Restore(Config(), original.Capture());
+            var original = new RunSession(TestRuns.Config(), new Pcg32Random(5));
+            var moved = RunSession.Restore(TestRuns.Config(), original.Capture());
 
             Assert.That(moved.HasRolled, Is.False);
             Assert.That(moved.Preview, Is.Null);
@@ -95,7 +75,7 @@ namespace AntEaterWar.Tests
         public void ShouldCaptureEveryPartOfRunInPlainData()
         {
             var random = new Pcg32Random(2026, 12);
-            var session = new RunSession(Config(), random);
+            var session = new RunSession(TestRuns.Config(), random);
             session.Roll();
             session.Confirm();
             session.Roll();
@@ -121,21 +101,21 @@ namespace AntEaterWar.Tests
         {
             var session = MidDrawSession();
             var state = session.Capture();
-            var before = RunSession.Restore(Config(), state);
+            var before = RunSession.Restore(TestRuns.Config(), state);
             var description = Describe(before);
 
             session.SetHeld(2, true);
             session.Roll();
             session.Confirm();
 
-            Assert.That(Describe(RunSession.Restore(Config(), state)), Is.EqualTo(description));
+            Assert.That(Describe(RunSession.Restore(TestRuns.Config(), state)), Is.EqualTo(description));
         }
 
         /// [2026-12-09 생성] 상태를 꺼낼 수 없는 난수로 시작한 판은 묶음을 꺼내지 않고 거절한다
         [Test]
         public void ShouldRefuseCaptureWithRandomWithoutState()
         {
-            var session = new RunSession(Config(), new SequenceRandom());
+            var session = new RunSession(TestRuns.Config(), new SequenceRandom());
 
             Assert.Throws<InvalidOperationException>(() => session.Capture());
         }
@@ -159,7 +139,7 @@ namespace AntEaterWar.Tests
             AssertRejected(s => s.Bench = null);
             AssertRejected(s => s.Bench = new[] { s.Bench[0], s.Bench[0] });
             AssertRejected(s => s.Random = new RandomState { State = 1, Increment = 2 });
-            Assert.Throws<ArgumentNullException>(() => RunSession.Restore(Config(), null));
+            Assert.Throws<ArgumentNullException>(() => RunSession.Restore(TestRuns.Config(), null));
         }
 
         /// [2026-12-09 생성] 정해진 계열이 가장 많은 문양이 아니면 거절한다
@@ -170,14 +150,14 @@ namespace AntEaterWar.Tests
             state.FaceAffinities = new[] { Affinity.Lick, Affinity.Lick, Affinity.Lick, Affinity.Scratch, Affinity.Headbutt };
             state.Affinity = Affinity.Scratch;
 
-            Assert.Throws<ArgumentException>(() => RunSession.Restore(Config(), state));
+            Assert.Throws<ArgumentException>(() => RunSession.Restore(TestRuns.Config(), state));
         }
 
         /// [2026-12-09 생성] 굴리기 전의 묶음에 눈, 남긴 표시, 계열이 남아 있으면 거절한다
         [Test]
         public void ShouldRejectLeftoverDiceBeforeFirstRoll()
         {
-            var fresh = new RunSession(Config(), new Pcg32Random(5));
+            var fresh = new RunSession(TestRuns.Config(), new Pcg32Random(5));
 
             var withPips = fresh.Capture();
             withPips.FacePips[0] = 3;
@@ -186,16 +166,16 @@ namespace AntEaterWar.Tests
             var withAffinity = fresh.Capture();
             withAffinity.Affinity = Affinity.Headbutt;
 
-            Assert.Throws<ArgumentException>(() => RunSession.Restore(Config(), withPips));
-            Assert.Throws<ArgumentException>(() => RunSession.Restore(Config(), withHeld));
-            Assert.Throws<ArgumentException>(() => RunSession.Restore(Config(), withAffinity));
+            Assert.Throws<ArgumentException>(() => RunSession.Restore(TestRuns.Config(), withPips));
+            Assert.Throws<ArgumentException>(() => RunSession.Restore(TestRuns.Config(), withHeld));
+            Assert.Throws<ArgumentException>(() => RunSession.Restore(TestRuns.Config(), withAffinity));
         }
 
         private static void AssertRejected(Action<RunState> breakState)
         {
             var state = MidDrawSession().Capture();
             breakState(state);
-            Assert.Catch<ArgumentException>(() => RunSession.Restore(Config(), state));
+            Assert.Catch<ArgumentException>(() => RunSession.Restore(TestRuns.Config(), state));
         }
     }
 }
